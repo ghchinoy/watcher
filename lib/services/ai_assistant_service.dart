@@ -14,7 +14,9 @@ class AIAssistantService {
   static Future<void> ensureInitialized({required String? gcpProjectId}) async {
     if (_initialized) return;
     if (gcpProjectId == null || gcpProjectId.isEmpty) {
-      throw Exception('GCP Project ID is required for Vertex AI initialization.');
+      throw Exception(
+        'GCP Project ID is required for Vertex AI initialization.',
+      );
     }
     try {
       await Firebase.initializeApp(
@@ -22,7 +24,10 @@ class AIAssistantService {
       );
       _initialized = true;
     } catch (e) {
-      _log.error('Failed to initialize Firebase in AIAssistantService', error: e);
+      _log.error(
+        'Failed to initialize Firebase in AIAssistantService',
+        error: e,
+      );
       rethrow;
     }
   }
@@ -46,7 +51,8 @@ class AIAssistantService {
 
     final provider = aiProvider ?? 'direct_gemini';
 
-    final promptText = '''
+    final promptText =
+        '''
 You are an expert Agile Scrum Master and Project Manager.
 Analyze the following project context and health check diagnostic data representing a software project graph.
 
@@ -106,7 +112,9 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
           ),
         );
 
-        final response = await model.generateContent([Content.text(promptText)]);
+        final response = await model.generateContent([
+          Content.text(promptText),
+        ]);
         final resText = response.text;
         if (resText == null || resText.isEmpty) {
           _log.error('Empty response from AI Assistant Gemini');
@@ -114,7 +122,10 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
         }
         responseText = resText;
       } catch (e) {
-        _log.error('Error during background project health assessment via Vertex', error: e);
+        _log.error(
+          'Error during background project health assessment via Vertex',
+          error: e,
+        );
         rethrow;
       }
     } else {
@@ -138,20 +149,22 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
             'contents': [
               {
                 'parts': [
-                  {'text': promptText}
-                ]
-              }
+                  {'text': promptText},
+                ],
+              },
             ],
             'generationConfig': {
               'responseMimeType': 'application/json',
               'temperature': 0.2,
               'maxOutputTokens': 2048,
-            }
+            },
           }),
         );
 
         if (response.statusCode != 200) {
-          throw Exception('Gemini API call failed with status: ${response.statusCode}, body: ${response.body}');
+          throw Exception(
+            'Gemini API call failed with status: ${response.statusCode}, body: ${response.body}',
+          );
         }
 
         final responseData = jsonDecode(response.body);
@@ -170,7 +183,10 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
         }
         responseText = resText;
       } catch (e) {
-        _log.error('Error during background project health assessment via direct Gemini', error: e);
+        _log.error(
+          'Error during background project health assessment via direct Gemini',
+          error: e,
+        );
         rethrow;
       } finally {
         if (client == null) {

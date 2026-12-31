@@ -30,9 +30,11 @@ prune: ## Prune intermediate build files to save space
 	@rm -rf build/macos/Build/Products/Release/FlutterMacOS.framework.dSYM
 	@find build/macos/Build/Products/Release -maxdepth 1 -not -name "Watcher.app" -not -name "Release" -exec rm -rf {} + 2>/dev/null || true
 
+ICU4C_PREFIX ?= $(shell d=$$(brew --prefix icu4c 2>/dev/null); if [ -d "$$d/include" ]; then echo "$$d"; elif [ -d "/opt/homebrew/opt/icu4c/include" ]; then echo "/opt/homebrew/opt/icu4c"; elif [ -d "/usr/local/opt/icu4c/include" ]; then echo "/usr/local/opt/icu4c"; fi)
+
 build-daemon: check-bd-skew ## Build the Go daemon
 	@echo "Building watcher-daemon..."
-	cd daemon && CGO_CFLAGS="-I$$(brew --prefix icu4c)/include" CGO_LDFLAGS="-L$$(brew --prefix icu4c)/lib" CGO_CXXFLAGS="-std=c++17 -I$$(brew --prefix icu4c)/include" go build -o watcher-daemon
+	cd daemon && CGO_CFLAGS="-I$(ICU4C_PREFIX)/include" CGO_LDFLAGS="-L$(ICU4C_PREFIX)/lib" CGO_CXXFLAGS="-std=c++17 -I$(ICU4C_PREFIX)/include" go build -o watcher-daemon
 
 check-bd-skew: ## Check for version skew between installed bd CLI and embedded beads dependency
 	@CLI_VER=$$(bd version 2>/dev/null | head -n 1 | awk '{print $$3}' || echo "unknown"); \

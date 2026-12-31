@@ -26,11 +26,11 @@ class IssueInspector extends StatefulWidget {
 
 // Keys for persisted collapsible section state.
 const _kCollapseDescription = 'inspector.collapse.description';
-const _kCollapseNotes       = 'inspector.collapse.notes';
-const _kCollapseDesign      = 'inspector.collapse.design';
-const _kCollapseAcceptance  = 'inspector.collapse.acceptance_criteria';
-const _kCollapseDeps        = 'inspector.collapse.dependencies';
-const _kCollapseComments    = 'inspector.collapse.comments';
+const _kCollapseNotes = 'inspector.collapse.notes';
+const _kCollapseDesign = 'inspector.collapse.design';
+const _kCollapseAcceptance = 'inspector.collapse.acceptance_criteria';
+const _kCollapseDeps = 'inspector.collapse.dependencies';
+const _kCollapseComments = 'inspector.collapse.comments';
 
 class _IssueInspectorState extends State<IssueInspector> {
   final _commentController = TextEditingController();
@@ -45,19 +45,17 @@ class _IssueInspectorState extends State<IssueInspector> {
   bool _addingLabel = false;
 
   // Collapsible section state — expanded by default.
-  bool _descExpanded   = true;
-  bool _notesExpanded  = true;
+  bool _descExpanded = true;
+  bool _notesExpanded = true;
   bool _designExpanded = true;
-  bool _acExpanded     = true;
-  bool _depsExpanded   = true;
+  bool _acExpanded = true;
+  bool _depsExpanded = true;
   bool _commentsExpanded = true;
 
   @override
   void initState() {
     super.initState();
-    _ownerController = TextEditingController(
-      text: widget.issue.owner ?? '',
-    );
+    _ownerController = TextEditingController(text: widget.issue.owner ?? '');
     _assigneeController = TextEditingController(
       text: widget.issue.assignee ?? '',
     );
@@ -68,12 +66,12 @@ class _IssueInspectorState extends State<IssueInspector> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _descExpanded    = prefs.getBool(_kCollapseDescription) ?? true;
-      _notesExpanded   = prefs.getBool(_kCollapseNotes)       ?? true;
-      _designExpanded  = prefs.getBool(_kCollapseDesign)      ?? true;
-      _acExpanded      = prefs.getBool(_kCollapseAcceptance)  ?? true;
-      _depsExpanded    = prefs.getBool(_kCollapseDeps)        ?? true;
-      _commentsExpanded= prefs.getBool(_kCollapseComments)    ?? true;
+      _descExpanded = prefs.getBool(_kCollapseDescription) ?? true;
+      _notesExpanded = prefs.getBool(_kCollapseNotes) ?? true;
+      _designExpanded = prefs.getBool(_kCollapseDesign) ?? true;
+      _acExpanded = prefs.getBool(_kCollapseAcceptance) ?? true;
+      _depsExpanded = prefs.getBool(_kCollapseDeps) ?? true;
+      _commentsExpanded = prefs.getBool(_kCollapseComments) ?? true;
     });
   }
 
@@ -84,12 +82,18 @@ class _IssueInspectorState extends State<IssueInspector> {
     if (!mounted) return;
     setState(() {
       switch (key) {
-        case _kCollapseDescription: _descExpanded    = next;
-        case _kCollapseNotes:       _notesExpanded   = next;
-        case _kCollapseDesign:      _designExpanded  = next;
-        case _kCollapseAcceptance:  _acExpanded      = next;
-        case _kCollapseDeps:        _depsExpanded    = next;
-        case _kCollapseComments:    _commentsExpanded= next;
+        case _kCollapseDescription:
+          _descExpanded = next;
+        case _kCollapseNotes:
+          _notesExpanded = next;
+        case _kCollapseDesign:
+          _designExpanded = next;
+        case _kCollapseAcceptance:
+          _acExpanded = next;
+        case _kCollapseDeps:
+          _depsExpanded = next;
+        case _kCollapseComments:
+          _commentsExpanded = next;
       }
     });
   }
@@ -170,27 +174,18 @@ class _IssueInspectorState extends State<IssueInspector> {
 
                   // Close Reason (shown when issue is closed)
                   if (issue.closeReason?.isNotEmpty == true)
-                    _buildSection(
-                      'Close Reason',
-                      issue.closeReason!,
-                      context,
-                    ),
+                    _buildSection('Close Reason', issue.closeReason!, context),
 
                   // Labels (section always shown so the add-label affordance
                   // is available even when the issue has no labels yet).
                   _buildLabelsSection(context, issue.labels ?? const []),
 
                   // People
-                  _buildEditableField(
-                    'Owner',
-                    _ownerController,
-                    context,
-                    (value) {
-                      _mutate(
-                        () => appState.updateIssue(issue.id, owner: value),
-                      );
-                    },
-                  ),
+                  _buildEditableField('Owner', _ownerController, context, (
+                    value,
+                  ) {
+                    _mutate(() => appState.updateIssue(issue.id, owner: value));
+                  }),
                   _buildEditableField(
                     'Assignee',
                     _assigneeController,
@@ -206,10 +201,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                   _CollapsibleSection(
                     title: 'Dependencies',
                     expanded: _depsExpanded,
-                    onToggle: () => _toggleSection(
-                      _kCollapseDeps,
-                      _depsExpanded,
-                    ),
+                    onToggle: () =>
+                        _toggleSection(_kCollapseDeps, _depsExpanded),
                     child: _buildDependenciesContent(context),
                   ),
 
@@ -221,10 +214,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                   _CollapsibleSection(
                     title: 'Description',
                     expanded: _descExpanded,
-                    onToggle: () => _toggleSection(
-                      _kCollapseDescription,
-                      _descExpanded,
-                    ),
+                    onToggle: () =>
+                        _toggleSection(_kCollapseDescription, _descExpanded),
                     child: SelectableText(
                       issue.description?.isNotEmpty == true
                           ? issue.description!
@@ -242,10 +233,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                     _CollapsibleSection(
                       title: 'Notes',
                       expanded: _notesExpanded,
-                      onToggle: () => _toggleSection(
-                        _kCollapseNotes,
-                        _notesExpanded,
-                      ),
+                      onToggle: () =>
+                          _toggleSection(_kCollapseNotes, _notesExpanded),
                       child: SelectableText(issue.notes!),
                     ),
 
@@ -254,10 +243,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                     _CollapsibleSection(
                       title: 'Design',
                       expanded: _designExpanded,
-                      onToggle: () => _toggleSection(
-                        _kCollapseDesign,
-                        _designExpanded,
-                      ),
+                      onToggle: () =>
+                          _toggleSection(_kCollapseDesign, _designExpanded),
                       child: SelectableText(issue.design!),
                     ),
 
@@ -266,10 +253,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                     _CollapsibleSection(
                       title: 'Acceptance Criteria',
                       expanded: _acExpanded,
-                      onToggle: () => _toggleSection(
-                        _kCollapseAcceptance,
-                        _acExpanded,
-                      ),
+                      onToggle: () =>
+                          _toggleSection(_kCollapseAcceptance, _acExpanded),
                       child: SelectableText(issue.acceptanceCriteria!),
                     ),
 
@@ -284,10 +269,8 @@ class _IssueInspectorState extends State<IssueInspector> {
                   _CollapsibleSection(
                     title: 'Comments',
                     expanded: _commentsExpanded,
-                    onToggle: () => _toggleSection(
-                      _kCollapseComments,
-                      _commentsExpanded,
-                    ),
+                    onToggle: () =>
+                        _toggleSection(_kCollapseComments, _commentsExpanded),
                     child: _buildCommentsContent(context),
                   ),
                 ],
@@ -322,10 +305,7 @@ class _IssueInspectorState extends State<IssueInspector> {
             ),
 
           if (issue.startedAt != null)
-            Text(
-              'Started ${_formatDate(issue.startedAt!)}',
-              style: textStyle,
-            ),
+            Text('Started ${_formatDate(issue.startedAt!)}', style: textStyle),
 
           Text(
             'Last updated ${_formatDate(issue.updatedAt)}',
@@ -333,10 +313,7 @@ class _IssueInspectorState extends State<IssueInspector> {
           ),
 
           if (issue.closedAt != null)
-            Text(
-              'Closed on ${_formatDate(issue.closedAt!)}',
-              style: textStyle,
-            ),
+            Text('Closed on ${_formatDate(issue.closedAt!)}', style: textStyle),
         ],
       ),
     );
@@ -380,55 +357,55 @@ class _IssueInspectorState extends State<IssueInspector> {
     }
 
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Hierarchy section ───────────────────────────────────────────
-          if (hasHierarchy) ...[
-            _depSectionLabel('Hierarchy', context),
-            if (issueParent != null) ...[
-              _depSubLabel('Parent', context),
-              _buildIssueLink(issueParent, context),
-            ],
-            if (issueChildren.isNotEmpty) ...[
-              _depSubLabel('Children (${issueChildren.length})', context),
-              ...issueChildren.map((c) => _buildIssueLink(c, context)),
-            ],
-            const SizedBox(height: 10),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // ── Hierarchy section ───────────────────────────────────────────
+        if (hasHierarchy) ...[
+          _depSectionLabel('Hierarchy', context),
+          if (issueParent != null) ...[
+            _depSubLabel('Parent', context),
+            _buildIssueLink(issueParent, context),
           ],
-
-          // ── Blocked-by section ──────────────────────────────────────────
-          if (blockedByIssues.isNotEmpty) ...[
-            _depSectionLabel('Blocked By', context),
-            ...blockedByIssues.map(
-              (i) => _buildIssueLink(i, context, dimIfClosed: true),
-            ),
-            const SizedBox(height: 10),
+          if (issueChildren.isNotEmpty) ...[
+            _depSubLabel('Children (${issueChildren.length})', context),
+            ...issueChildren.map((c) => _buildIssueLink(c, context)),
           ],
-
-          // ── Blocks section ──────────────────────────────────────────────
-          if (blocksIssues.isNotEmpty) ...[
-            _depSectionLabel('Blocks', context),
-            ...blocksIssues.map(
-              (i) => _buildIssueLink(i, context, dimIfClosed: true),
-            ),
-            const SizedBox(height: 10),
-          ],
-
-          // ── Related / Discovered-from ───────────────────────────────────
-          if (hasRelated) ...[
-            _depSectionLabel('Related', context),
-            ...related.map((entry) {
-              final label = entry.key == 'discovered-from'
-                  ? 'Discovered from'
-                  : 'Related';
-              return _buildIssueLink(entry.value, context, prefixLabel: label);
-            }),
-            const SizedBox(height: 10),
-          ],
-          // ── Add dependency button ───────────────────────────────────────
-          _buildAddDependencyButton(context),
+          const SizedBox(height: 10),
         ],
-      );
+
+        // ── Blocked-by section ──────────────────────────────────────────
+        if (blockedByIssues.isNotEmpty) ...[
+          _depSectionLabel('Blocked By', context),
+          ...blockedByIssues.map(
+            (i) => _buildIssueLink(i, context, dimIfClosed: true),
+          ),
+          const SizedBox(height: 10),
+        ],
+
+        // ── Blocks section ──────────────────────────────────────────────
+        if (blocksIssues.isNotEmpty) ...[
+          _depSectionLabel('Blocks', context),
+          ...blocksIssues.map(
+            (i) => _buildIssueLink(i, context, dimIfClosed: true),
+          ),
+          const SizedBox(height: 10),
+        ],
+
+        // ── Related / Discovered-from ───────────────────────────────────
+        if (hasRelated) ...[
+          _depSectionLabel('Related', context),
+          ...related.map((entry) {
+            final label = entry.key == 'discovered-from'
+                ? 'Discovered from'
+                : 'Related';
+            return _buildIssueLink(entry.value, context, prefixLabel: label);
+          }),
+          const SizedBox(height: 10),
+        ],
+        // ── Add dependency button ───────────────────────────────────────
+        _buildAddDependencyButton(context),
+      ],
+    );
   }
 
   // HIG-FIX: wrapped in Focus so Tab navigation can reach it, and handles

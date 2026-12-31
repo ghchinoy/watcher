@@ -12,7 +12,8 @@ class AIAssistantInsightsPanel extends StatefulWidget {
   const AIAssistantInsightsPanel({super.key, required this.appState});
 
   @override
-  State<AIAssistantInsightsPanel> createState() => _AIAssistantInsightsPanelState();
+  State<AIAssistantInsightsPanel> createState() =>
+      _AIAssistantInsightsPanelState();
 }
 
 class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
@@ -35,7 +36,8 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
   void didUpdateWidget(AIAssistantInsightsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     // If project path or issues count or health diagnostics changed, reload insights automatically!
-    if (oldWidget.appState.selectedProject?.path != widget.appState.selectedProject?.path) {
+    if (oldWidget.appState.selectedProject?.path !=
+        widget.appState.selectedProject?.path) {
       _localHealthExpanded = !widget.appState.isAIAssistantConfigured;
       _loadInsights();
     }
@@ -64,7 +66,9 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
             final decodedFix = jsonDecode(diag.fix!);
             if (decodedFix is Map<String, dynamic>) {
               actionType = decodedFix['actionType'] as String? ?? 'updateIssue';
-              payload = decodedFix['payload'] as Map<String, dynamic>? ?? {'id': diag.issueId};
+              payload =
+                  decodedFix['payload'] as Map<String, dynamic>? ??
+                  {'id': diag.issueId};
             }
           } catch (_) {
             // fallback
@@ -114,8 +118,11 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
 
       if (mounted) {
         setState(() {
-          _summary = data['summary'] as String? ?? 'No narrative summary available.';
-          _recommendations = rawRecs.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          _summary =
+              data['summary'] as String? ?? 'No narrative summary available.';
+          _recommendations = rawRecs
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
           _localDiagnostics = mappedDiagnostics;
           _isLoading = false;
         });
@@ -134,7 +141,11 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
   final Map<int, bool> _executingIndexes = {};
   final Map<int, bool> _executingLocalIndexes = {};
 
-  Future<void> _executeRecommendation(int index, Map<String, dynamic> rec, {bool isLocal = false}) async {
+  Future<void> _executeRecommendation(
+    int index,
+    Map<String, dynamic> rec, {
+    bool isLocal = false,
+  }) async {
     final actionType = rec['actionType'] as String?;
     final payload = rec['payload'] as Map<String, dynamic>? ?? {};
 
@@ -166,9 +177,18 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         );
 
         if (result == MutationResult.success) {
-          if (mounted) DialogUtils.showToast(context, message: 'Successfully updated issue $id');
+          if (mounted)
+            DialogUtils.showToast(
+              context,
+              message: 'Successfully updated issue $id',
+            );
         } else if (result == MutationResult.conflict) {
-          if (mounted) DialogUtils.showToast(context, message: 'Conflict: issue $id was updated elsewhere.', isError: true);
+          if (mounted)
+            DialogUtils.showToast(
+              context,
+              message: 'Conflict: issue $id was updated elsewhere.',
+              isError: true,
+            );
         } else {
           throw Exception('Failed to update issue');
         }
@@ -182,7 +202,11 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         }
 
         await widget.appState.addDependency(issueId, dependsOn, type);
-        if (mounted) DialogUtils.showToast(context, message: 'Added dependency: $issueId now $type $dependsOn');
+        if (mounted)
+          DialogUtils.showToast(
+            context,
+            message: 'Added dependency: $issueId now $type $dependsOn',
+          );
       } else if (actionType == 'removeDependency') {
         final issueId = payload['issueId'] as String?;
         final dependsOn = payload['dependsOn'] as String?;
@@ -192,7 +216,11 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         }
 
         await widget.appState.removeDependency(issueId, dependsOn);
-        if (mounted) DialogUtils.showToast(context, message: 'Removed dependency between $issueId and $dependsOn');
+        if (mounted)
+          DialogUtils.showToast(
+            context,
+            message: 'Removed dependency between $issueId and $dependsOn',
+          );
       } else if (actionType == 'createIssue') {
         final title = payload['title'] as String?;
         final description = payload['description'] as String? ?? '';
@@ -211,13 +239,15 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
           parent: parent,
           priority: priority,
         );
-        if (mounted) DialogUtils.showToast(context, message: 'Created issue: $title');
+        if (mounted)
+          DialogUtils.showToast(context, message: 'Created issue: $title');
       }
 
       // Reload both local diagnostics and AI insights after any success mutation
       await _loadInsights();
     } catch (e) {
-      if (mounted) DialogUtils.showToast(context, message: e.toString(), isError: true);
+      if (mounted)
+        DialogUtils.showToast(context, message: e.toString(), isError: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -268,17 +298,23 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
           Row(
             children: [
               MacosIcon(
-                isAiConfigured ? CupertinoIcons.sparkles : CupertinoIcons.shield_fill,
-                color: isAiConfigured ? MacosColors.systemPurpleColor : MacosColors.systemBlueColor,
+                isAiConfigured
+                    ? CupertinoIcons.sparkles
+                    : CupertinoIcons.shield_fill,
+                color: isAiConfigured
+                    ? MacosColors.systemPurpleColor
+                    : MacosColors.systemBlueColor,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
-                isAiConfigured ? 'AI Assistant Insights' : 'Local Structural Health',
+                isAiConfigured
+                    ? 'AI Assistant Insights'
+                    : 'Local Structural Health',
                 style: MacosTheme.of(context).typography.title3.copyWith(
-                      color: textColor,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  color: textColor,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const Spacer(),
               if (!_isLoading && _error == null)
@@ -307,9 +343,11 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                   children: [
                     const ProgressCircle(),
                     const SizedBox(height: 12),
-                    Text(isAiConfigured
-                        ? 'Consulting Gemini AI Assistant...'
-                        : 'Checking local database health...'),
+                    Text(
+                      isAiConfigured
+                          ? 'Consulting Gemini AI Assistant...'
+                          : 'Checking local database health...',
+                    ),
                   ],
                 ),
               ),
@@ -342,10 +380,9 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
               if (_summary != null) ...[
                 Text(
                   _summary!,
-                  style: MacosTheme.of(context).typography.body.copyWith(
-                        color: textColor,
-                        height: 1.4,
-                      ),
+                  style: MacosTheme.of(
+                    context,
+                  ).typography.body.copyWith(color: textColor, height: 1.4),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -353,9 +390,9 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                 Text(
                   'Recommended Next Actions',
                   style: MacosTheme.of(context).typography.headline.copyWith(
-                        color: textColor,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 ListView.builder(
@@ -365,7 +402,12 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                   itemBuilder: (context, index) {
                     final rec = _recommendations[index];
                     final isExecuting = _executingIndexes[index] ?? false;
-                    return _buildActionRow(index, rec, isExecuting, isLocal: false);
+                    return _buildActionRow(
+                      index,
+                      rec,
+                      isExecuting,
+                      isLocal: false,
+                    );
                   },
                 ),
                 const SizedBox(height: 24),
@@ -423,7 +465,8 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                       const SizedBox(width: 8),
                       Text(
                         'Local Structural Health (${_localDiagnostics.length})',
-                        style: MacosTheme.of(context).typography.headline.copyWith(
+                        style: MacosTheme.of(context).typography.headline
+                            .copyWith(
                               color: textColor,
                               fontWeight: FontWeight.w600,
                             ),
@@ -443,8 +486,14 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                         itemCount: _localDiagnostics.length,
                         itemBuilder: (context, index) {
                           final rec = _localDiagnostics[index];
-                          final isExecuting = _executingLocalIndexes[index] ?? false;
-                          return _buildActionRow(index, rec, isExecuting, isLocal: true);
+                          final isExecuting =
+                              _executingLocalIndexes[index] ?? false;
+                          return _buildActionRow(
+                            index,
+                            rec,
+                            isExecuting,
+                            isLocal: true,
+                          );
                         },
                       )
                     : Row(
@@ -478,7 +527,12 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
     );
   }
 
-  Widget _buildActionRow(int index, Map<String, dynamic> rec, bool isExecuting, {required bool isLocal}) {
+  Widget _buildActionRow(
+    int index,
+    Map<String, dynamic> rec,
+    bool isExecuting, {
+    required bool isLocal,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Container(
@@ -522,7 +576,10 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
               alignment: Alignment.centerRight,
               child: PushButton(
                 controlSize: ControlSize.regular,
-                onPressed: isExecuting ? null : () => _executeRecommendation(index, rec, isLocal: isLocal),
+                onPressed: isExecuting
+                    ? null
+                    : () =>
+                          _executeRecommendation(index, rec, isLocal: isLocal),
                 child: isExecuting
                     ? const ProgressCircle(radius: 8)
                     : const Text('Execute'),

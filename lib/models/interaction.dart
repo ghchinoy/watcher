@@ -32,7 +32,7 @@ class Interaction {
     this.extra,
   });
 
-  static String _readKindOrEventType(Map<dynamic, dynamic> json, String key) {
+  static Object? _readKindOrEventType(Map<dynamic, dynamic> json, String key) {
     return json['kind'] as String? ??
         json['event_type'] as String? ??
         'unknown';

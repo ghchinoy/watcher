@@ -66,9 +66,7 @@ class _ErrorDisplayViewState extends State<ErrorDisplayView> {
               context,
             ),
             borderRadius: BorderRadius.circular(8.0),
-            border: Border.all(
-              color: errorColor.withValues(alpha: 0.3),
-            ),
+            border: Border.all(color: errorColor.withValues(alpha: 0.3)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

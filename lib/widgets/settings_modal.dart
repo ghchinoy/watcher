@@ -381,7 +381,8 @@ class _SettingsModalState extends State<SettingsModal> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     const Text('Enable AI Assistant'),
                                     MacosSwitch(
@@ -393,7 +394,8 @@ class _SettingsModalState extends State<SettingsModal> {
                                 if (appState.aiEnabled) ...[
                                   const SizedBox(height: 16),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       const Text('Provider'),
                                       MacosPopupButton<String>(
@@ -410,7 +412,9 @@ class _SettingsModalState extends State<SettingsModal> {
                                           ),
                                           MacosPopupMenuItem(
                                             value: 'gcp_vertex',
-                                            child: Text('Google Cloud (Vertex)'),
+                                            child: Text(
+                                              'Google Cloud (Vertex)',
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -419,7 +423,8 @@ class _SettingsModalState extends State<SettingsModal> {
                                   const SizedBox(height: 16),
                                   if (appState.aiProvider == 'gcp_vertex') ...[
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'GCP Project ID',
@@ -427,7 +432,8 @@ class _SettingsModalState extends State<SettingsModal> {
                                               .typography
                                               .footnote
                                               .copyWith(
-                                                color: MacosColors.systemGrayColor,
+                                                color:
+                                                    MacosColors.systemGrayColor,
                                               ),
                                         ),
                                         const SizedBox(height: 4),
@@ -444,7 +450,8 @@ class _SettingsModalState extends State<SettingsModal> {
                                     ),
                                   ] else ...[
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Gemini API Key',
@@ -452,7 +459,8 @@ class _SettingsModalState extends State<SettingsModal> {
                                               .typography
                                               .footnote
                                               .copyWith(
-                                                color: MacosColors.systemGrayColor,
+                                                color:
+                                                    MacosColors.systemGrayColor,
                                               ),
                                         ),
                                         const SizedBox(height: 4),
@@ -495,8 +503,9 @@ class _SettingsModalState extends State<SettingsModal> {
                               ),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: MacosColors.systemGrayColor
-                                    .withValues(alpha: 0.2),
+                                color: MacosColors.systemGrayColor.withValues(
+                                  alpha: 0.2,
+                                ),
                               ),
                             ),
                             child: Column(
@@ -506,12 +515,10 @@ class _SettingsModalState extends State<SettingsModal> {
                                 return Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    border:
-                                        model != appState.aiModels.last
+                                    border: model != appState.aiModels.last
                                         ? Border(
                                             bottom: BorderSide(
-                                              color: MacosColors
-                                                  .systemGrayColor
+                                              color: MacosColors.systemGrayColor
                                                   .withValues(alpha: 0.1),
                                             ),
                                           )
@@ -532,8 +539,7 @@ class _SettingsModalState extends State<SettingsModal> {
                                             Text(
                                               model.displayName,
                                               style: const TextStyle(
-                                                fontWeight:
-                                                    FontWeight.bold,
+                                                fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                             Text(
@@ -551,14 +557,11 @@ class _SettingsModalState extends State<SettingsModal> {
                                       ),
                                       if (isDefault)
                                         const Padding(
-                                          padding: EdgeInsets.only(
-                                            right: 8.0,
-                                          ),
+                                          padding: EdgeInsets.only(right: 8.0),
                                           child: MacosIcon(
                                             CupertinoIcons
                                                 .checkmark_circle_fill,
-                                            color: MacosColors
-                                                .systemGreenColor,
+                                            color: MacosColors.systemGreenColor,
                                             size: 16,
                                           ),
                                         )
@@ -566,24 +569,19 @@ class _SettingsModalState extends State<SettingsModal> {
                                         PushButton(
                                           controlSize: ControlSize.small,
                                           secondary: true,
-                                          onPressed: () =>
-                                              appState.setDefaultAiModel(
-                                                model.id,
-                                              ),
-                                          child: const Text(
-                                            'Set Default',
-                                          ),
+                                          onPressed: () => appState
+                                              .setDefaultAiModel(model.id),
+                                          child: const Text('Set Default'),
                                         ),
                                       const SizedBox(width: 8),
                                       MacosIconButton(
                                         icon: const MacosIcon(
                                           CupertinoIcons.trash,
                                           size: 14,
-                                          color:
-                                              MacosColors.systemRedColor,
+                                          color: MacosColors.systemRedColor,
                                         ),
-                                        onPressed: () => appState
-                                            .removeAiModel(model.id),
+                                        onPressed: () =>
+                                            appState.removeAiModel(model.id),
                                       ),
                                     ],
                                   ),

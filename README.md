@@ -59,7 +59,7 @@ Watcher uses **Firebase AI Logic** with the **Vertex AI** backend for native Gem
 Clone this repository and get the dependencies:
 
 ```bash
-git clone https://github.com/yourusername/watcher.git
+git clone https://github.com/ghchinoy/watcher.git
 cd watcher
 flutter pub get
 ```

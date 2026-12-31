@@ -141,9 +141,7 @@ class _MigrationGateViewState extends State<MigrationGateView> {
               context,
             ),
             borderRadius: BorderRadius.circular(10.0),
-            border: Border.all(
-              color: warningColor.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: warningColor.withValues(alpha: 0.4)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -161,7 +159,8 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                   Expanded(
                     child: Text(
                       'Schema Upgrade Required',
-                      style: MacosTheme.of(context).typography.headline.copyWith(
+                      style: MacosTheme.of(context).typography.headline
+                          .copyWith(
                             color: warningColor,
                             fontWeight: FontWeight.bold,
                           ),
@@ -173,8 +172,10 @@ class _MigrationGateViewState extends State<MigrationGateView> {
 
               // Version pill
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: warningColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -186,10 +187,10 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                   '${gate.pending} pending migration${gate.pending == 1 ? '' : 's'}  '
                   '${gate.currentVersion} → ${gate.targetVersion}',
                   style: MacosTheme.of(context).typography.footnote.copyWith(
-                        fontFamily: 'CupertinoSystemMonospaced',
-                        color: warningColor,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    fontFamily: 'CupertinoSystemMonospaced',
+                    color: warningColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -198,11 +199,11 @@ class _MigrationGateViewState extends State<MigrationGateView> {
               Text(
                 isLocal
                     ? 'This version of Watcher requires a database schema upgrade '
-                        'that has not been applied yet. Since this database is local, '
-                        'the upgrade will be applied to your workspace immediately.'
+                          'that has not been applied yet. Since this database is local, '
+                          'the upgrade will be applied to your workspace immediately.'
                     : 'This version of Watcher requires a database schema upgrade '
-                        'that has not been applied yet. The upgrade must be run once '
-                        'on one machine and pushed — every other clone adopts it automatically.',
+                          'that has not been applied yet. The upgrade must be run once '
+                          'on one machine and pushed — every other clone adopts it automatically.',
                 style: MacosTheme.of(context).typography.body,
               ),
               const SizedBox(height: 12),
@@ -211,21 +212,31 @@ class _MigrationGateViewState extends State<MigrationGateView> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: (isLocal ? MacosColors.systemBlueColor : MacosColors.systemOrangeColor)
-                      .withValues(alpha: 0.08),
+                  color:
+                      (isLocal
+                              ? MacosColors.systemBlueColor
+                              : MacosColors.systemOrangeColor)
+                          .withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: (isLocal ? MacosColors.systemBlueColor : MacosColors.systemOrangeColor)
-                        .withValues(alpha: 0.25),
+                    color:
+                        (isLocal
+                                ? MacosColors.systemBlueColor
+                                : MacosColors.systemOrangeColor)
+                            .withValues(alpha: 0.25),
                   ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MacosIcon(
-                      isLocal ? CupertinoIcons.info_circle : CupertinoIcons.exclamationmark_triangle,
+                      isLocal
+                          ? CupertinoIcons.info_circle
+                          : CupertinoIcons.exclamationmark_triangle,
                       size: 14,
-                      color: isLocal ? MacosColors.systemBlueColor : MacosColors.systemOrangeColor,
+                      color: isLocal
+                          ? MacosColors.systemBlueColor
+                          : MacosColors.systemOrangeColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -233,9 +244,10 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                         isLocal
                             ? 'This database is local. Running the migration is completely safe and takes only a few seconds.'
                             : 'Only run this if no other machine is currently '
-                                'migrating the same database. Running it on two '
-                                'machines simultaneously will fork the schema.',
-                        style: MacosTheme.of(context).typography.footnote.copyWith(
+                                  'migrating the same database. Running it on two '
+                                  'machines simultaneously will fork the schema.',
+                        style: MacosTheme.of(context).typography.footnote
+                            .copyWith(
                               color: isLocal
                                   ? MacosColors.systemBlueColor
                                   : MacosColors.systemOrangeColor,
@@ -271,9 +283,7 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                           children: [
                             Text(
                               'Outdated beads CLI Detected',
-                              style: MacosTheme.of(context)
-                                  .typography
-                                  .footnote
+                              style: MacosTheme.of(context).typography.footnote
                                   .copyWith(
                                     color: errorColor,
                                     fontWeight: FontWeight.bold,
@@ -285,17 +295,14 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                               'but your CLI is at ${widget.appState.cliVersion ?? "unknown"}. '
                               'Running the migration now will fail or be a no-op because your CLI does not know how to apply schema version ${gate.targetVersion}. '
                               'Please upgrade your CLI first.',
-                              style: MacosTheme.of(context)
-                                  .typography
-                                  .footnote
-                                  .copyWith(color: errorColor),
+                              style: MacosTheme.of(
+                                context,
+                              ).typography.footnote.copyWith(color: errorColor),
                             ),
                             const SizedBox(height: 6),
                             Text(
                               'Upgrade command:',
-                              style: MacosTheme.of(context)
-                                  .typography
-                                  .footnote
+                              style: MacosTheme.of(context).typography.footnote
                                   .copyWith(
                                     color: errorColor,
                                     fontWeight: FontWeight.w600,
@@ -335,10 +342,9 @@ class _MigrationGateViewState extends State<MigrationGateView> {
               // Commands block
               Text(
                 'Commands that will run:',
-                style: MacosTheme.of(context)
-                    .typography
-                    .subheadline
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: MacosTheme.of(
+                  context,
+                ).typography.subheadline.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Container(
@@ -351,10 +357,10 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                 child: SelectableText(
                   commandText,
                   style: MacosTheme.of(context).typography.body.copyWith(
-                        fontFamily: 'CupertinoSystemMonospaced',
-                        fontSize: 12,
-                        color: innerTextColor,
-                      ),
+                    fontFamily: 'CupertinoSystemMonospaced',
+                    fontSize: 12,
+                    color: innerTextColor,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -417,7 +423,9 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                                 size: 13,
                                 color: _copied
                                     ? MacosColors.systemGreenColor
-                                    : MacosTheme.of(context).typography.body.color,
+                                    : MacosTheme.of(
+                                        context,
+                                      ).typography.body.color,
                               ),
                               const SizedBox(width: 6),
                               Text(_copied ? 'Copied!' : 'Copy'),
@@ -433,10 +441,7 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              MacosIcon(
-                                CupertinoIcons.wrench,
-                                size: 13,
-                              ),
+                              MacosIcon(CupertinoIcons.wrench, size: 13),
                               SizedBox(width: 6),
                               Text('Fix Common Issues'),
                             ],
@@ -456,10 +461,7 @@ class _MigrationGateViewState extends State<MigrationGateView> {
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          MacosIcon(
-                            CupertinoIcons.refresh,
-                            size: 13,
-                          ),
+                          MacosIcon(CupertinoIcons.refresh, size: 13),
                           SizedBox(width: 6),
                           Text('Retry'),
                         ],
@@ -510,9 +512,7 @@ class SchemaVersionMismatchView extends StatelessWidget {
               context,
             ),
             borderRadius: BorderRadius.circular(10.0),
-            border: Border.all(
-              color: warningColor.withValues(alpha: 0.4),
-            ),
+            border: Border.all(color: warningColor.withValues(alpha: 0.4)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -529,7 +529,8 @@ class SchemaVersionMismatchView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Schema Version Mismatch',
-                      style: MacosTheme.of(context).typography.headline.copyWith(
+                      style: MacosTheme.of(context).typography.headline
+                          .copyWith(
                             color: warningColor,
                             fontWeight: FontWeight.bold,
                           ),
@@ -539,8 +540,10 @@ class SchemaVersionMismatchView extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: warningColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(20),
@@ -551,10 +554,10 @@ class SchemaVersionMismatchView extends StatelessWidget {
                 child: Text(
                   'Database: ${mismatch.databaseVersion} | Binary supports up to: ${mismatch.binaryVersion}',
                   style: MacosTheme.of(context).typography.footnote.copyWith(
-                        fontFamily: 'CupertinoSystemMonospaced',
-                        color: warningColor,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    fontFamily: 'CupertinoSystemMonospaced',
+                    color: warningColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -566,9 +569,9 @@ class SchemaVersionMismatchView extends StatelessWidget {
               if (mismatch.recommendation.isNotEmpty) ...[
                 Text(
                   'Recommendation: ${mismatch.recommendation}',
-                  style: MacosTheme.of(context).typography.body.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                  style: MacosTheme.of(
+                    context,
+                  ).typography.body.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
               ],

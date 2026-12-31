@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -20,7 +20,7 @@ jobs:
           cache: true
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version: '1.26.x'
           cache-dependency-path: daemon/go.sum
@@ -45,4 +45,4 @@ jobs:
       - name: Run Go Unit Tests
         run: |
           cd daemon
-          go test -v ./...
+          CGO_CFLAGS="-I$(brew --prefix icu4c)/include" CGO_LDFLAGS="-L$(brew --prefix icu4c)/lib" CGO_CXXFLAGS="-std=c++17 -I$(brew --prefix icu4c)/include" go test -v ./...

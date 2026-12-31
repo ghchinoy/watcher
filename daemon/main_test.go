@@ -31,7 +31,7 @@ func TestPingMethod(t *testing.T) {
 	var buf bytes.Buffer
 	outputWriter = &buf
 
-	ctx := context.Background()
+	ctx := t.Context()
 	req := Request{
 		Method: "ping",
 		ID:     42,
@@ -80,7 +80,7 @@ func TestGraphMethod(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
+	ctx := t.Context()
 	req := Request{
 		Method: "graph",
 		ID:     99,
@@ -141,10 +141,10 @@ func TestParseSchemaVersionMismatchError(t *testing.T) {
 	err := fmt.Errorf("schema version mismatch: database is at v54, binary knows up to v53 (1 migration ahead)")
 	dbVer, binVer, ok := parseSchemaVersionMismatchError(err)
 	if !ok {
-		t.Fatalf("expected parseSchemaVersionMismatchError to succeed")
+		t.Fatalf("parseSchemaVersionMismatchError(%v) returned ok=false, want true", err)
 	}
 	if dbVer != "v54" || binVer != "v53" {
-		t.Errorf("expected dbVer v54, binVer v53, got dbVer %s, binVer %s", dbVer, binVer)
+		t.Errorf("parseSchemaVersionMismatchError(%v) = (%q, %q), want (%q, %q)", err, dbVer, binVer, "v54", "v53")
 	}
 }
 
@@ -152,13 +152,13 @@ func TestParseSchemaBehindError(t *testing.T) {
 	err := fmt.Errorf("schema version mismatch: database is at v52, binary expects v54, and the read-only open cannot migrate it; run any bd write command...")
 	pending, dbVer, binVer, ok := parseSchemaBehindError(err)
 	if !ok {
-		t.Fatalf("expected parseSchemaBehindError to succeed")
+		t.Fatalf("parseSchemaBehindError(%v) returned ok=false, want true", err)
 	}
 	if dbVer != "v52" || binVer != "v54" {
-		t.Errorf("expected dbVer v52, binVer v54, got dbVer %s, binVer %s", dbVer, binVer)
+		t.Errorf("parseSchemaBehindError(%v) = (%q, %q), want (%q, %q)", err, dbVer, binVer, "v52", "v54")
 	}
 	if pending != 2 {
-		t.Errorf("expected 2 pending migrations, got %d", pending)
+		t.Errorf("parseSchemaBehindError(%v) pending = %d, want 2", err, pending)
 	}
 }
 
@@ -237,8 +237,7 @@ func TestFormatDatabaseOpenError_BehindRemote(t *testing.T) {
 }
 
 func TestCommentsFlagInjection(t *testing.T) {
-	os.Setenv("BD_IGNORE_SCHEMA_SKEW", "1")
-	defer os.Unsetenv("BD_IGNORE_SCHEMA_SKEW")
+	t.Setenv("BD_IGNORE_SCHEMA_SKEW", "1")
 
 	originalWd, err := os.Getwd()
 	if err != nil {
@@ -256,7 +255,7 @@ func TestCommentsFlagInjection(t *testing.T) {
 	var buf bytes.Buffer
 	outputWriter = &buf
 
-	ctx := context.Background()
+	ctx := t.Context()
 	req := Request{
 		Method: "get_comments",
 		Params: json.RawMessage(`{"id": "--force"}`),
@@ -352,7 +351,7 @@ func TestCheckHealthCaching(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// Clear/invalidate the cache before starting
 	healthCacheMu.Lock()
@@ -368,7 +367,7 @@ func TestCheckHealthCaching(t *testing.T) {
 		t.Fatalf("failed to unmarshal resp1: %v", err)
 	}
 	if searchCallCount != 1 {
-		t.Errorf("expected searchCallCount to be 1, got %d", searchCallCount)
+		t.Errorf("handleCheckHealth(ctx, storage, 1) searchCallCount = %d, want 1", searchCallCount)
 	}
 
 	buf.Reset()
@@ -381,7 +380,7 @@ func TestCheckHealthCaching(t *testing.T) {
 		t.Fatalf("failed to unmarshal resp2: %v", err)
 	}
 	if searchCallCount != 1 {
-		t.Errorf("expected searchCallCount to still be 1 (cached), got %d", searchCallCount)
+		t.Errorf("handleCheckHealth(ctx, storage, 2) searchCallCount = %d, want 1 (cached)", searchCallCount)
 	}
 
 	buf.Reset()
@@ -402,6 +401,6 @@ func TestCheckHealthCaching(t *testing.T) {
 		t.Fatalf("failed to unmarshal resp3: %v", err)
 	}
 	if searchCallCount != 2 {
-		t.Errorf("expected searchCallCount to be 2 (cache bypassed), got %d", searchCallCount)
+		t.Errorf("handleCheckHealth(ctx, storage, 3) searchCallCount = %d, want 2 (cache bypassed)", searchCallCount)
 	}
 }

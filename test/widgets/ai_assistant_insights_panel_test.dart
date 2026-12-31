@@ -31,9 +31,7 @@ void main() {
   });
 
   Widget buildTestableWidget(Widget child) {
-    return MacosApp(
-      home: child,
-    );
+    return MacosApp(home: child);
   }
 
   testWidgets(
@@ -57,14 +55,15 @@ void main() {
             issueId: 'watcher-1',
             type: 'priority-inversion',
             message: 'P2 blocks P0 issue',
-            fix: '{"actionType":"updateIssue","payload":{"id":"watcher-1","priority":0}}',
+            fix:
+                '{"actionType":"updateIssue","payload":{"id":"watcher-1","priority":0}}',
           ),
         ],
       );
 
-      await tester.pumpWidget(buildTestableWidget(
-        AIAssistantInsightsPanel(appState: state),
-      ));
+      await tester.pumpWidget(
+        buildTestableWidget(AIAssistantInsightsPanel(appState: state)),
+      );
 
       await tester.pump();
 
@@ -73,8 +72,14 @@ void main() {
       expect(find.text('AI Assistant Insights'), findsNothing);
 
       // Verify that local diagnostic message is displayed
-      expect(find.text('Fix Local Structural Issue: watcher-1'), findsOneWidget);
-      expect(find.text('P2 blocks P0 issue (Type: priority-inversion)'), findsOneWidget);
+      expect(
+        find.text('Fix Local Structural Issue: watcher-1'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('P2 blocks P0 issue (Type: priority-inversion)'),
+        findsOneWidget,
+      );
 
       // Verify that 'Execute' button is rendered
       expect(find.text('Execute'), findsOneWidget);
@@ -102,9 +107,9 @@ void main() {
       state.geminiApiKey = 'dummy-key';
       state.selectedProject = Project('/some/path');
 
-      await tester.pumpWidget(buildTestableWidget(
-        AIAssistantInsightsPanel(appState: state),
-      ));
+      await tester.pumpWidget(
+        buildTestableWidget(AIAssistantInsightsPanel(appState: state)),
+      );
 
       await tester.pump();
 

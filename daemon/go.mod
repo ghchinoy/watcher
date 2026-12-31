@@ -1,6 +1,6 @@
 module github.com/ghchinoy/watcher-daemon
 
-go 1.26.5
+go 1.26.10
 
 require github.com/steveyegge/beads v1.1.1-0.20260728052911-4c63e1510740
 

@@ -385,7 +385,7 @@ class ProjectDashboard extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 32),
-                             AIAssistantInsightsPanel(appState: appState),
+                            AIAssistantInsightsPanel(appState: appState),
                             const SizedBox(height: 32),
                             Text(
                               'Federation',

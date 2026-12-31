@@ -46,16 +46,16 @@ var schemaBehindRe = regexp.MustCompile(
 // when the migration gate fires. The UI renders a purpose-built panel instead
 // of the generic error box.
 type schemaMigrationNotification struct {
-	JSONRPC string                        `json:"jsonrpc"`
-	Method  string                        `json:"method"`
+	JSONRPC string                            `json:"jsonrpc"`
+	Method  string                            `json:"method"`
 	Params  schemaMigrationNotificationParams `json:"params"`
 }
 
 type schemaMigrationNotificationParams struct {
-	Pending        int      `json:"pending"`
-	CurrentVersion string   `json:"current_version"`
-	TargetVersion  string   `json:"target_version"`
-	Mode           string   `json:"mode"`
+	Pending        int    `json:"pending"`
+	CurrentVersion string `json:"current_version"`
+	TargetVersion  string `json:"target_version"`
+	Mode           string `json:"mode"`
 	// Ordered commands to run on the primary clone.
 	Commands []string `json:"commands"`
 }
@@ -311,10 +311,10 @@ type Request struct {
 }
 
 type Response struct {
-	JSONRPC string      `json:"jsonrpc"`
-	Result  interface{} `json:"result,omitempty"`
-	Error   *Error      `json:"error,omitempty"`
-	ID      int         `json:"id"`
+	JSONRPC string `json:"jsonrpc"`
+	Result  any    `json:"result,omitempty"`
+	Error   *Error `json:"error,omitempty"`
+	ID      int    `json:"id"`
 }
 
 type Error struct {
@@ -407,16 +407,16 @@ func handleGetPeers(ctx context.Context, storage beads.Storage, req Request) {
 	var peers []RemoteInfo
 
 	if rs, ok := storage.(beads.RemoteStore); ok {
-		if remotes, err := rs.ListRemotes(ctx); err == nil {
-			for _, r := range remotes {
-				peers = append(peers, RemoteInfo{
-					Name: r.Name,
-					URL:  r.URL,
-				})
-			}
-		} else {
+		remotes, err := rs.ListRemotes(ctx)
+		if err != nil {
 			sendError(req.ID, -32000, fmt.Sprintf("failed to list peers: %v", err))
 			return
+		}
+		for _, r := range remotes {
+			peers = append(peers, RemoteInfo{
+				Name: r.Name,
+				URL:  r.URL,
+			})
 		}
 	}
 
@@ -489,7 +489,7 @@ func handleGetComments(ctx context.Context, storage beads.Storage, req Request) 
 		return
 	}
 
-	var comments []interface{}
+	var comments []any
 	if len(out) > 0 {
 		if err := json.Unmarshal(out, &comments); err != nil {
 			sendError(req.ID, -32000, "failed to parse comments JSON")
@@ -546,9 +546,9 @@ const conflictErrorCode = -32001
 
 func handleUpdateIssue(ctx context.Context, storage beads.Storage, req Request) {
 	var params struct {
-		ID      string                 `json:"id"`
-		Updates map[string]interface{} `json:"updates"`
-		Actor   string                 `json:"actor"`
+		ID      string         `json:"id"`
+		Updates map[string]any `json:"updates"`
+		Actor   string         `json:"actor"`
 		// ExpectedUpdatedAt is the updated_at the client last saw (RFC3339).
 		// When present, the daemon performs a compare-and-swap: if the stored
 		// issue's updated_at differs, the write is rejected as a conflict.
@@ -840,7 +840,7 @@ func handleCheckHealth(ctx context.Context, storage beads.Storage, id int) {
 					diagnostics = append(diagnostics, Diagnostic{
 						IssueID: issue.ID,
 						Type:    "inverted_hierarchy",
-						Message: fmt.Sprintf("Epic '%s' is incorrectly configured as a child of '%s'. Epics should be top-level containers.", issue.Title, dep.DependsOnID),
+						Message: fmt.Sprintf("Epic %q is incorrectly configured as a child of %q. Epics should be top-level containers.", issue.Title, dep.DependsOnID),
 						Fix:     fmt.Sprintf("bd update %s --parent \"\"", issue.ID),
 					})
 				}
@@ -853,7 +853,7 @@ func handleCheckHealth(ctx context.Context, storage beads.Storage, id int) {
 				diagnostics = append(diagnostics, Diagnostic{
 					IssueID: issue.ID,
 					Type:    "dangling_ref",
-					Message: fmt.Sprintf("Issue '%s' depends on '%s', but that issue does not exist in the database.", issue.ID, dep.DependsOnID),
+					Message: fmt.Sprintf("Issue %q depends on %q, but that issue does not exist in the database.", issue.ID, dep.DependsOnID),
 					Fix:     fmt.Sprintf("bd update %s --parent \"\"", issue.ID),
 				})
 			}

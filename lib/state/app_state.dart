@@ -1210,7 +1210,8 @@ class AppState extends ChangeNotifier {
   /// state issues (like missing leases or outdated gitignores).
   Future<void> runDoctorFix() async {
     if (selectedProject == null) return;
-    final sessionName = "${selectedProject!.effectiveTmuxSessionName}_doctor_fix";
+    final sessionName =
+        "${selectedProject!.effectiveTmuxSessionName}_doctor_fix";
     final projectPath = selectedProject!.path;
     try {
       await TmuxService.ensureSession(sessionName, projectPath);
@@ -1232,8 +1233,7 @@ class AppState extends ChangeNotifier {
         await selectProject(selectedProject!);
       }
     } catch (e) {
-      projectErrors[selectedProject!.path] =
-          'Failed to launch doctor fix: $e';
+      projectErrors[selectedProject!.path] = 'Failed to launch doctor fix: $e';
       notifyListeners();
     }
   }

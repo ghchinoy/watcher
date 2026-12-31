@@ -177,19 +177,22 @@ class _LabelPickerPanelState extends State<_LabelPickerPanel> {
           }
         }
 
-        final entries = appState.allKnownLabels
-            .map((label) => (label: label, score: _fuzzyScore(label, _query)))
-            .where((e) => e.score != null)
-            .toList()
-          ..sort((a, b) {
-            final scoreCmp = b.score!.compareTo(a.score!);
-            if (scoreCmp != 0) return scoreCmp;
-            final countCmp = (counts[b.label] ?? 0).compareTo(
-              counts[a.label] ?? 0,
-            );
-            if (countCmp != 0) return countCmp;
-            return a.label.compareTo(b.label);
-          });
+        final entries =
+            appState.allKnownLabels
+                .map(
+                  (label) => (label: label, score: _fuzzyScore(label, _query)),
+                )
+                .where((e) => e.score != null)
+                .toList()
+              ..sort((a, b) {
+                final scoreCmp = b.score!.compareTo(a.score!);
+                if (scoreCmp != 0) return scoreCmp;
+                final countCmp = (counts[b.label] ?? 0).compareTo(
+                  counts[a.label] ?? 0,
+                );
+                if (countCmp != 0) return countCmp;
+                return a.label.compareTo(b.label);
+              });
 
         return MacosOverlayFilterPanelChrome(
           child: Column(
@@ -332,10 +335,8 @@ class _LabelPickerRow extends StatelessWidget {
                 label: 'NOT',
                 tooltip: 'Exclude this label',
                 active: inExclude,
-                onTap: () => appState.toggleLabelFilter(
-                  label,
-                  LabelFilterMode.exclude,
-                ),
+                onTap: () =>
+                    appState.toggleLabelFilter(label, LabelFilterMode.exclude),
               ),
             ],
           ),

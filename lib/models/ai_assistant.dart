@@ -124,7 +124,10 @@ class AIAssistantAssessment {
   final String narrative;
   final List<AIAssistantRecommendation> recommendations;
 
-  AIAssistantAssessment({required this.narrative, required this.recommendations});
+  AIAssistantAssessment({
+    required this.narrative,
+    required this.recommendations,
+  });
 
   factory AIAssistantAssessment.fromJson(Map<String, dynamic> json) {
     final list = json['recommendations'] as List<dynamic>? ?? [];

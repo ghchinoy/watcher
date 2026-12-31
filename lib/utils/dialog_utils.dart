@@ -105,8 +105,8 @@ class DialogUtils {
                 color: isError
                     ? const Color(0xFFE53935)
                     : MacosTheme.of(context).brightness.isDark
-                        ? const Color(0xFF28282B)
-                        : const Color(0xFFF4F5F6),
+                    ? const Color(0xFF28282B)
+                    : const Color(0xFFF4F5F6),
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
@@ -128,7 +128,9 @@ class DialogUtils {
                     isError
                         ? CupertinoIcons.exclamationmark_triangle_fill
                         : CupertinoIcons.checkmark_circle_fill,
-                    color: isError ? MacosColors.white : MacosColors.systemGreenColor,
+                    color: isError
+                        ? MacosColors.white
+                        : MacosColors.systemGreenColor,
                     size: 18,
                   ),
                   const SizedBox(width: 8),
@@ -138,8 +140,8 @@ class DialogUtils {
                       color: isError
                           ? MacosColors.white
                           : MacosTheme.of(context).brightness.isDark
-                              ? const Color(0xFFF1F2F3)
-                              : const Color(0xFF1A1A1A),
+                          ? const Color(0xFFF1F2F3)
+                          : const Color(0xFF1A1A1A),
                       fontWeight: FontWeight.w500,
                       fontSize: 13,
                       decoration: TextDecoration.none,
