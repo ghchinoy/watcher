@@ -52,12 +52,17 @@ jobs:
 
       - name: Import Apple Developer ID Certificate (when configured)
         id: apple_signing
-        if: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 != '' }}
         env:
           APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
         run: |
+          if [ -z "$APPLE_CERTIFICATE_P12_BASE64" ]; then
+            echo "No Apple signing secrets configured; falling back to ad-hoc inside-out signing."
+            echo "sign_id=-" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
           KEYCHAIN_PASS="$(openssl rand -base64 24)"
           CERT_PATH="$RUNNER_TEMP/dev-id.p12"
