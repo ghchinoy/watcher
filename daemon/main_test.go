@@ -264,20 +264,15 @@ func TestFormatDatabaseOpenError_BehindRemote(t *testing.T) {
 }
 
 func TestCommentsFlagInjection(t *testing.T) {
-	t.Setenv("BD_IGNORE_SCHEMA_SKEW", "1")
-
-	originalWd, err := os.Getwd()
-	if err != nil {
-		t.Fatalf("Failed to get working directory: %v", err)
+	stubDir := t.TempDir()
+	argsFile := filepath.Join(stubDir, "bd-args.txt")
+	stubPath := filepath.Join(stubDir, "bd")
+	stubScript := fmt.Sprintf("#!/bin/sh\nprintf '%%s\\n' \"$@\" > %q\necho '[{\"id\":\"c1\"}]'\n", argsFile)
+	if err := os.WriteFile(stubPath, []byte(stubScript), 0755); err != nil {
+		t.Fatalf("os.WriteFile(%q) failed: %v", stubPath, err)
 	}
-	defer func() {
-		_ = os.Chdir(originalWd)
-	}()
 
-	err = os.Chdir("..")
-	if err != nil {
-		t.Fatalf("Failed to change directory to project root: %v", err)
-	}
+	t.Setenv("PATH", stubDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 
 	var buf bytes.Buffer
 	outputWriter = &buf
@@ -293,26 +288,29 @@ func TestCommentsFlagInjection(t *testing.T) {
 
 	var resp Response
 	if err := json.Unmarshal(buf.Bytes(), &resp); err != nil {
-		t.Fatalf("Failed to unmarshal response: %v. Output: %q", err, buf.String())
+		t.Fatalf("dispatchRequest(get_comments) invalid JSON: %v (output: %q)", err, buf.String())
 	}
 
 	if resp.ID != 123 {
-		t.Errorf("Expected ID 123, got %v", resp.ID)
+		t.Errorf("dispatchRequest(get_comments) ID = %d, want 123", resp.ID)
+	}
+	if resp.Error != nil {
+		t.Fatalf("dispatchRequest(get_comments) unexpected error: %+v", resp.Error)
 	}
 
-	if resp.Error == nil {
-		t.Fatalf("Expected Error in response, got nil (Result: %v)", resp.Result)
+	gotBytes, err := os.ReadFile(argsFile)
+	if err != nil {
+		t.Fatalf("os.ReadFile(%q) failed: %v", argsFile, err)
 	}
-
-	expectedSub := `resolving --force`
-	if !strings.Contains(resp.Error.Message, expectedSub) {
-		t.Errorf("Expected error message to contain %q, got %q", expectedSub, resp.Error.Message)
+	gotArgs := strings.Split(strings.TrimSpace(string(gotBytes)), "\n")
+	wantArgs := []string{"comments", "--json", "--", "--force"}
+	if len(gotArgs) != len(wantArgs) {
+		t.Fatalf("handleGetComments invoked bd with args %q, want %q", gotArgs, wantArgs)
 	}
-
-	// Double check that it did NOT report unknown flag
-	unexpectedSub := "unknown flag"
-	if strings.Contains(resp.Error.Message, unexpectedSub) {
-		t.Errorf("Flag injection occurred! Error message contained %q, output: %q", unexpectedSub, resp.Error.Message)
+	for i := range wantArgs {
+		if gotArgs[i] != wantArgs[i] {
+			t.Errorf("handleGetComments arg[%d] = %q, want %q (all args: %q)", i, gotArgs[i], wantArgs[i], gotArgs)
+		}
 	}
 }
 

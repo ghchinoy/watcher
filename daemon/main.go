@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -494,7 +495,12 @@ func handleGetComments(ctx context.Context, storage beads.Storage, req Request) 
 	cmd.Env = appendDeveloperPath(os.Environ())
 	out, err := cmd.Output()
 	if err != nil {
-		sendError(req.ID, -32000, fmt.Sprintf("failed to get comments: %v", string(out)))
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) && len(exitErr.Stderr) > 0 {
+			sendError(req.ID, -32000, fmt.Sprintf("failed to get comments: %v - %s", err, strings.TrimSpace(string(exitErr.Stderr))))
+			return
+		}
+		sendError(req.ID, -32000, fmt.Sprintf("failed to get comments: %v", err))
 		return
 	}
 
