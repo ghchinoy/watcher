@@ -72,7 +72,7 @@ Resolution Summary:
       await ensureInitialized(gcpProjectId: gcpProjectId);
 
       try {
-        final ai = FirebaseAI.vertexAI(location: config.region);
+        final ai = FirebaseAI.agentPlatform(location: config.region);
 
         final model = ai.generativeModel(
           model: config.identifier,
@@ -226,7 +226,7 @@ Only return valid JSON following the schema. Do not return any markdown markdown
       await ensureInitialized(gcpProjectId: gcpProjectId);
 
       try {
-        final ai = FirebaseAI.vertexAI(location: config.region);
+        final ai = FirebaseAI.agentPlatform(location: config.region);
 
         final model = ai.generativeModel(
           model: config.identifier,

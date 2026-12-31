@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 
 /// A11Y-02: wraps modal content so keyboard Tab/Shift-Tab traversal stays inside

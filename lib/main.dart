@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart' show ThemeMode;
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'state/app_state.dart';
@@ -291,7 +290,6 @@ class WatcherApp extends StatelessWidget {
                 title: 'Beads Watcher',
                 theme: MacosThemeData.light(),
                 darkTheme: MacosThemeData.dark(),
-                themeMode: ThemeMode.system,
                 routerConfig: appRouter,
               ),
             ),

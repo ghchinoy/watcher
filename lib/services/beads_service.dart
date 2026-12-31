@@ -161,14 +161,16 @@ class BeadsService {
         // so it works when Process.start changes the working directory.
         daemonPath = File(daemonPath).absolute.path;
       } else {
-        // If we are running from a built app bundle on macOS, the executable is in Contents/MacOS
+        // If we are running from a built app bundle on macOS, the executable is in Contents/MacOS.
+        // Prefer Apple's canonical Contents/Helpers/ location with fallback to legacy Contents/Resources/.
         final execPath = Platform.resolvedExecutable;
         final bundleDir = File(execPath).parent.parent;
-        final bundledDaemon = File(
-          '${bundleDir.path}/Resources/watcher-daemon',
-        );
-        if (bundledDaemon.existsSync()) {
-          daemonPath = bundledDaemon.path;
+        final helpersDaemon = File('${bundleDir.path}/Helpers/watcher-daemon');
+        final legacyDaemon = File('${bundleDir.path}/Resources/watcher-daemon');
+        if (helpersDaemon.existsSync()) {
+          daemonPath = helpersDaemon.path;
+        } else if (legacyDaemon.existsSync()) {
+          daemonPath = legacyDaemon.path;
         }
       }
 

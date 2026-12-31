@@ -42,6 +42,12 @@ var schemaBehindRe = regexp.MustCompile(
 	`schema version mismatch: database is at (v?\d+), binary expects (v?\d+), and the read-only open cannot migrate it`,
 )
 
+// schemaBehindConsentRe matches the beads v1.5+ explicit-consent schema migration error.
+// Example: "database schema is at v74; this bd requires v75 (1 pending migration(s)), and bd no longer migrates a database without explicit consent"
+var schemaBehindConsentRe = regexp.MustCompile(
+	`database schema is at (v?\d+); this bd requires (v?\d+)`,
+)
+
 // schemaMigrationNotification is the JSON-RPC notification emitted to the UI
 // when the migration gate fires. The UI renders a purpose-built panel instead
 // of the generic error box.
@@ -147,6 +153,9 @@ func parseSchemaBehindError(err error) (int, string, string, bool) {
 		return 0, "", "", false
 	}
 	m := schemaBehindRe.FindStringSubmatch(err.Error())
+	if m == nil {
+		m = schemaBehindConsentRe.FindStringSubmatch(err.Error())
+	}
 	if m == nil {
 		return 0, "", "", false
 	}

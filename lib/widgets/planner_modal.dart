@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import '../services/planner_service.dart';

@@ -29,6 +29,7 @@
 .pub-cache/
 .pub/
 /build/
+/dist/
 /mock_project/
 
 # Symbolication related

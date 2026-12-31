@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 import '../state/app_state.dart';
 import '../services/generative_ai_service.dart';
@@ -177,18 +177,20 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         );
 
         if (result == MutationResult.success) {
-          if (mounted)
+          if (mounted) {
             DialogUtils.showToast(
               context,
               message: 'Successfully updated issue $id',
             );
+          }
         } else if (result == MutationResult.conflict) {
-          if (mounted)
+          if (mounted) {
             DialogUtils.showToast(
               context,
               message: 'Conflict: issue $id was updated elsewhere.',
               isError: true,
             );
+          }
         } else {
           throw Exception('Failed to update issue');
         }
@@ -202,11 +204,12 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         }
 
         await widget.appState.addDependency(issueId, dependsOn, type);
-        if (mounted)
+        if (mounted) {
           DialogUtils.showToast(
             context,
             message: 'Added dependency: $issueId now $type $dependsOn',
           );
+        }
       } else if (actionType == 'removeDependency') {
         final issueId = payload['issueId'] as String?;
         final dependsOn = payload['dependsOn'] as String?;
@@ -216,11 +219,12 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         }
 
         await widget.appState.removeDependency(issueId, dependsOn);
-        if (mounted)
+        if (mounted) {
           DialogUtils.showToast(
             context,
             message: 'Removed dependency between $issueId and $dependsOn',
           );
+        }
       } else if (actionType == 'createIssue') {
         final title = payload['title'] as String?;
         final description = payload['description'] as String? ?? '';
@@ -239,15 +243,17 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
           parent: parent,
           priority: priority,
         );
-        if (mounted)
+        if (mounted) {
           DialogUtils.showToast(context, message: 'Created issue: $title');
+        }
       }
 
       // Reload both local diagnostics and AI insights after any success mutation
       await _loadInsights();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         DialogUtils.showToast(context, message: e.toString(), isError: true);
+      }
     } finally {
       if (mounted) {
         setState(() {

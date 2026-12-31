@@ -149,16 +149,43 @@ func TestParseSchemaVersionMismatchError(t *testing.T) {
 }
 
 func TestParseSchemaBehindError(t *testing.T) {
-	err := fmt.Errorf("schema version mismatch: database is at v52, binary expects v54, and the read-only open cannot migrate it; run any bd write command...")
-	pending, dbVer, binVer, ok := parseSchemaBehindError(err)
-	if !ok {
-		t.Fatalf("parseSchemaBehindError(%v) returned ok=false, want true", err)
+	tests := []struct {
+		name        string
+		errText     string
+		wantDB      string
+		wantBin     string
+		wantPending int
+	}{
+		{
+			name:        "legacy_readonly",
+			errText:     "schema version mismatch: database is at v52, binary expects v54, and the read-only open cannot migrate it; run any bd write command...",
+			wantDB:      "v52",
+			wantBin:     "v54",
+			wantPending: 2,
+		},
+		{
+			name:        "v15_explicit_consent",
+			errText:     "database schema is at v74; this bd requires v75 (1 pending migration(s)), and bd no longer migrates a database without explicit consent",
+			wantDB:      "v74",
+			wantBin:     "v75",
+			wantPending: 1,
+		},
 	}
-	if dbVer != "v52" || binVer != "v54" {
-		t.Errorf("parseSchemaBehindError(%v) = (%q, %q), want (%q, %q)", err, dbVer, binVer, "v52", "v54")
-	}
-	if pending != 2 {
-		t.Errorf("parseSchemaBehindError(%v) pending = %d, want 2", err, pending)
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := fmt.Errorf("%s", tc.errText)
+			pending, dbVer, binVer, ok := parseSchemaBehindError(err)
+			if !ok {
+				t.Fatalf("parseSchemaBehindError(%v) returned ok=false, want true", err)
+			}
+			if dbVer != tc.wantDB || binVer != tc.wantBin {
+				t.Errorf("parseSchemaBehindError(%v) = (%q, %q), want (%q, %q)", err, dbVer, binVer, tc.wantDB, tc.wantBin)
+			}
+			if pending != tc.wantPending {
+				t.Errorf("parseSchemaBehindError(%v) pending = %d, want %d", err, pending, tc.wantPending)
+			}
+		})
 	}
 }
 

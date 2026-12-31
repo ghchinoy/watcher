@@ -101,7 +101,7 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
       await ensureInitialized(gcpProjectId: gcpProjectId);
 
       try {
-        final ai = FirebaseAI.vertexAI(location: config.region);
+        final ai = FirebaseAI.agentPlatform(location: config.region);
 
         final model = ai.generativeModel(
           model: config.identifier,

@@ -1,9 +1,11 @@
-.PHONY: help build install clean run update-bd prune
+.PHONY: help build release-macos install clean run update-bd prune build-daemon check-bd-skew
 
 APP_NAME = Watcher.app
 # Use absolute path for the build directory so the symlink resolves correctly from anywhere
 BUILD_DIR = $(CURDIR)/build/macos/Build/Products/Release
 INSTALL_DIR = /Applications
+MACOS_SIGN_ID ?= -
+NOTARY_PROFILE ?= AC_NOTARY_PROFILE
 
 .DEFAULT_GOAL := help
 
@@ -11,16 +13,24 @@ help: ## Show this help message
 	@echo "Usage: make [target]"
 	@echo ""
 	@echo "Targets:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-build: build-daemon ## Build the macOS release app and embed the daemon
+build: build-daemon ## Build the macOS release app, bundle portable daemon/ICU, and sign inside-out
 	@echo "Building $(APP_NAME) for macOS..."
 	flutter build macos --release
-	@echo "Embedding watcher-daemon into app bundle..."
-	@mkdir -p $(BUILD_DIR)/$(APP_NAME)/Contents/Resources
-	@cp daemon/watcher-daemon $(BUILD_DIR)/$(APP_NAME)/Contents/Resources/watcher-daemon
-	@echo "Re-signing the app bundle..."
-	codesign --force --deep --sign - $(BUILD_DIR)/$(APP_NAME)
+	@SIGN_ID="$(MACOS_SIGN_ID)" SKIP_NOTARIZE=1 BUILD_DMG=0 \
+		APP_PATH="$(BUILD_DIR)/$(APP_NAME)" \
+		DAEMON_BIN="$(CURDIR)/daemon/watcher-daemon" \
+		./packaging/package_macos.sh
+	@$(MAKE) prune
+
+release-macos: build-daemon ## Build, sign inside-out, notarize, staple, and package dist/Watcher-macOS.dmg
+	@echo "Building signed release $(APP_NAME) + DMG for macOS..."
+	flutter build macos --release
+	@SIGN_ID="$(MACOS_SIGN_ID)" NOTARY_PROFILE="$(NOTARY_PROFILE)" BUILD_DMG=1 \
+		APP_PATH="$(BUILD_DIR)/$(APP_NAME)" \
+		DAEMON_BIN="$(CURDIR)/daemon/watcher-daemon" \
+		./packaging/package_macos.sh
 	@$(MAKE) prune
 
 prune: ## Prune intermediate build files to save space
