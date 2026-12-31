@@ -11,6 +11,7 @@ import '../services/beads_service.dart';
 import '../services/generative_ai_service.dart';
 import '../services/ai_assistant_service.dart';
 import '../services/tmux_service.dart';
+import 'beads_events_follower.dart';
 import 'settings_repository.dart';
 import 'project_repository.dart';
 import 'watcher_coordinator.dart';
@@ -305,10 +306,16 @@ class AppState extends ChangeNotifier {
       onRefreshNeeded: _refreshData,
       onSyncNeeded: syncPeer,
       onNonSelectedProjectChanged: (_) => notifyListeners(),
+      onEventsBatch: applyEventRecords,
+      bdExecutableResolver: () => customBdPath.isNotEmpty ? customBdPath : 'bd',
     );
     _loadSettings();
     _loadProjects();
   }
+
+  /// True while the live `bd events tail --follow` feed is active for the
+  /// selected workspace.
+  bool get isEventsFeedActive => _watcher.isEventsFeedActive;
 
   void _startHeartbeat() {
     _watcher.startHeartbeat(heartbeatIntervalSeconds);
@@ -424,6 +431,10 @@ class AppState extends ChangeNotifier {
   Future<void> setCustomBdPath(String path) async {
     customBdPath = path;
     await _settingsRepo.saveCustomBdPath(path);
+    _watcher.resetEventsCliSupportCache();
+    if (selectedProject != null) {
+      _setupWatcher(selectedProject!.path);
+    }
     notifyListeners();
   }
 
@@ -1137,12 +1148,125 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Applies a micro-batch of Beads 1.3.0+ journal records from
+  /// `bd events tail --follow` directly to [currentIssues] for low-latency UI
+  /// updates, then schedules a coalesced [_refreshData] when needed so
+  /// dependency graphs, health diagnostics, comments, and interactions stay
+  /// authoritative.
+  @visibleForTesting
+  void applyEventRecords(List<BeadsEventRecord> records) {
+    if (records.isEmpty || selectedProject == null) return;
+
+    final updatedList = List<Issue>.from(currentIssues);
+    final indexById = <String, int>{
+      for (var i = 0; i < updatedList.length; i++) updatedList[i].id: i,
+    };
+
+    var mutatedList = false;
+    var needsFullRefresh = false;
+    var refreshSelectedComments = false;
+
+    for (final record in records) {
+      switch (record.op) {
+        case 'delete':
+          final idx = indexById.remove(record.issueId);
+          if (idx != null) {
+            updatedList.removeAt(idx);
+            // Rebuild indices for remaining items after removal.
+            indexById.clear();
+            for (var i = 0; i < updatedList.length; i++) {
+              indexById[updatedList[i].id] = i;
+            }
+            if (selectedIssue?.id == record.issueId) {
+              selectedIssue = null;
+              selectedIssueComments = [];
+            }
+            mutatedList = true;
+          }
+          needsFullRefresh = true;
+        case 'create':
+        case 'update':
+        case 'close':
+          final existingIdx = indexById[record.issueId];
+          final existing = existingIdx != null
+              ? updatedList[existingIdx]
+              : null;
+          final parsed = record.parseIssue(existing: existing);
+          if (parsed != null) {
+            if (existingIdx != null) {
+              updatedList[existingIdx] = parsed;
+            } else {
+              indexById[parsed.id] = updatedList.length;
+              updatedList.add(parsed);
+            }
+            if (selectedIssue?.id == parsed.id) {
+              selectedIssue = parsed;
+            }
+            mutatedList = true;
+          } else {
+            needsFullRefresh = true;
+          }
+          // Create/close can affect computed health diagnostics and
+          // cross-issue readiness; coalesce a background refresh.
+          if (record.op == 'create' || record.op == 'close') {
+            needsFullRefresh = true;
+          }
+        case 'dep_add':
+        case 'dep_remove':
+          // Dependencies are authoritative from the daemon graph RPC; refresh
+          // cleanly via the coalesced RACE-02 guard.
+          needsFullRefresh = true;
+        case 'comment':
+          if (selectedIssue?.id == record.issueId) {
+            refreshSelectedComments = true;
+          }
+          needsFullRefresh = true;
+        default:
+          needsFullRefresh = true;
+      }
+    }
+
+    if (mutatedList) {
+      // Reassigning a fresh list instance automatically invalidates the
+      // Expando-cached IssueIndex in lib/models/issue.dart.
+      currentIssues = updatedList;
+      projectLastViewed[selectedProject!.path] = DateTime.now();
+      notifyListeners();
+    }
+
+    if (refreshSelectedComments &&
+        _currentService != null &&
+        selectedIssue != null) {
+      final issueId = selectedIssue!.id;
+      unawaited(
+        _currentService!
+            .getComments(issueId)
+            .then((comments) {
+              if (selectedIssue?.id == issueId) {
+                selectedIssueComments = comments;
+                notifyListeners();
+              }
+            })
+            .catchError((Object e) {
+              _log.debug('Failed to refresh comments for $issueId: $e');
+            }),
+      );
+    }
+
+    if (needsFullRefresh && _currentService != null) {
+      unawaited(_refreshData());
+    }
+  }
+
   Future<void> syncPeer([String? peer]) async {
     if (_currentService == null || selectedProject == null) return;
     try {
       isRefreshing = true;
       notifyListeners();
       await _currentService!.syncPeer(peer);
+      // Beads events journal is per-replica and sync/pull is not journaled:
+      // reset the checkpoint and re-baseline from current state.
+      _watcher.resetEventsCheckpoint(selectedProject!.path);
       await _refreshData(); // triggers notifyListeners and resets isRefreshing
     } catch (e) {
       projectErrors[selectedProject!.path] = 'Failed to sync: $e';

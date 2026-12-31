@@ -2,28 +2,33 @@
 
 This document outlines the core architectural decisions and trade-offs for the Watcher application.
 
-## Auto-Reloading Data: File Watching vs. Reading Dolt
+## Auto-Reloading Data: Events Journal (`bd events`), File Watching, and Heartbeat
 
-**Decision:** Use OS-level File Watching (via Dart's `Directory.watch`) with a debounce timer, rather than directly polling or querying the underlying Dolt database.
+**Decision:** Consume the Beads 1.3.0+ durable change feed (`bd events tail --since <seq> --follow --exit-on-stdin-eof --json`) whenever `events-journal` is enabled for a workspace, while keeping OS-level `.beads/backup/` file watching and the configurable safety heartbeat active as universal fallbacks.
 
 **Context:**
-The Watcher application needs to reflect changes to the `beads` issues in near real-time when the underlying data is updated by the `bd` CLI (or by other agents/developers).
+The Watcher application needs to reflect changes to `beads` issues in near real-time when data is updated by the `bd` CLI, AI agents, or Watcher's own embedded `watcher-daemon`.
 
 **Options Considered:**
 
-1. **File Watching (Selected):** Listen to changes in the project's `.beads` directory.
-   * *Pros:* Extremely fast, uses OS-native event triggers (e.g., `fsevents` on macOS), and requires zero idle CPU overhead.
-   * *Cons:* OS file events can be noisy (emitting multiple events for a single save) and lack context about *what* changed.
-   * *Mitigation:* We implement a "debounce" timer (e.g., 500ms) to coalesce rapid file system events, followed by a re-export of the current state using `BeadsService`.
+1. **Beads Events Journal (`bd events tail --follow`) + File-Watcher Fallback (Selected):**
+   * *Pros:* Delivers ordered, gapless JSON Lines records (`create`, `update`, `close`, `delete`, `dep_add`, `dep_remove`, `comment`) with full post-mutation issue state directly from `bd` in the committing transaction. Works in both embedded and server workspaces, supports incremental `--since <seq>` checkpoints, and exits cleanly on parent shutdown via `--exit-on-stdin-eof`.
+   * *Caveats & Mitigations:*
+     - `events-journal` is opt-in (`bd config set events-journal true` or `BD_EVENTS_JOURNAL=1`), and writes made directly through the Beads Go library (such as `watcher-daemon` mutations) are not journaled. `BeadsEventsFollower` therefore checks `.beads/config.yaml` and `BD_EVENTS_JOURNAL` before spawning (zero overhead or lock contention when disabled) and always keeps the `.beads/backup/` watcher and safety heartbeat active.
+     - Sequence numbers are per-replica and `bd dolt pull` / federation sync is not journaled. `WatcherCoordinator` tracks checkpoints per project path and resets + re-baselines on `syncPeer()`.
+     - When `--since` falls below retention (`events_journal_truncated`), `BeadsEventsFollower` triggers a full daemon re-baseline refresh, advances the checkpoint to `head`, and resumes tailing.
+     - `is_blocked` is omitted when false and treated as `false`.
 
-2. **Reading Dolt Directly:** Query the Dolt SQL server or execute `dolt` CLI commands on a polling interval.
-   * *Pros:* Dolt is the ultimate source of truth, handles concurrency perfectly, and supports delta queries (finding exactly what changed).
-   * *Cons:* Relies on polling which consumes constant CPU and disk I/O. Integrating a SQL driver or managing a background `dolt sql-server` process adds significant complexity and overhead to a lightweight desktop viewer.
+2. **File Watching Only (Fallback / Legacy):** Listen to changes in the project's `.beads/backup/` directory.
+   * *Pros:* Extremely fast, uses OS-native event triggers (`fsevents` on macOS), requires zero idle CPU overhead, and catches `watcher-daemon`'s debounced `bd export` writes.
+   * *Cons:* OS file events can be noisy and lack context about *what* changed.
+   * *Mitigation:* 100 ms debounce coalesced through `AppState`'s trailing-edge refresh guard (`RACE-02`), followed by `BeadsService.getIssues()` over the hot `watcher-daemon` IPC pipe.
+
+3. **`bd serve` HTTP / SSE API (Evaluated, Deferred):**
+   * Beads 1.3.0 introduced `bd serve` in preview. It currently refuses embedded Dolt workspaces (requiring server or proxied-server mode) and requires managing a loopback TCP port. Because Watcher already bundles `watcher-daemon` over anonymous stdin/stdout JSON-RPC (no port conflicts, works in both embedded and server modes) and now consumes `bd events tail --follow` for ordered change streaming, adopting `bd serve` is deferred until it exits preview and supports embedded workspaces.
 
 **Implementation Strategy:**
-`AppState` instantiates a file watcher on the `.beads/backup/` folder when a project is selected. When file modifications are detected, a debounce timer is reset. Once the timer fires, the app calls `BeadsService.getIssues()` (which sends a `graph` JSON-RPC request to the `watcher-daemon`) to refresh the in-memory models. All reads go through the hot daemon connection, never through direct CLI shell-outs.
-
-Additionally, a configurable safety **heartbeat** timer (default 30 seconds) ensures the UI stays synchronized even if OS-level file events are missed or coalesced.
+`WatcherCoordinator` composes `BeadsEventsFollower` alongside the per-project `.beads/backup/` file watcher, cross-project sidebar watchers, safety heartbeat (default 30s), and federation sync timer. Incoming event batches are micro-batched (50 ms) and applied incrementally in `AppState.applyEventRecords()` (preserving existing dependency arrays when omitted from event payloads) with coalesced daemon refreshes for dependency, comment, and health-diagnostic consistency. All full reads still go through the hot `watcher-daemon` JSON-RPC connection.
 
 ## macOS Native UI Paradigms
 

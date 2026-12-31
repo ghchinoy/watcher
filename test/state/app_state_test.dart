@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:agent_watcher/state/app_state.dart';
+import 'package:agent_watcher/state/beads_events_follower.dart';
 import 'package:agent_watcher/models/issue.dart';
 import 'package:agent_watcher/models/interaction.dart';
 import 'package:agent_watcher/services/beads_service.dart';
@@ -297,6 +298,94 @@ void main() {
         expect(gate.targetVersion, '');
         expect(gate.mode, 'remote');
         expect(gate.commands, isEmpty);
+      });
+    });
+
+    group('applyEventRecords (bd events tail)', () {
+      test(
+        'applies create, update, close, and delete incrementally while preserving dependencies',
+        () async {
+          final state = AppState();
+          state.selectedProject = Project('/dummy');
+          final fakeService = FakeBeadsService();
+          state.currentServiceForTesting = fakeService;
+
+          final existing = Issue(
+            id: 'w-1',
+            title: 'Original',
+            status: 'open',
+            priority: 2,
+            issueType: 'task',
+            createdAt: DateTime.utc(2026, 4, 1, 9),
+            updatedAt: DateTime.utc(2026, 4, 1, 9),
+            dependencies: [
+              Dependency(issueId: 'w-1', dependsOnId: 'w-0', type: 'blocks'),
+            ],
+          );
+          state.currentIssues = [existing];
+          state.selectedIssue = existing;
+
+          // Update without dependencies -> preserves existing dependencies and
+          // does not require an immediate full refresh RPC.
+          state.applyEventRecords([
+            BeadsEventRecord.tryFromJson({
+              'seq': 1,
+              'op': 'update',
+              'issue_id': 'w-1',
+              'issue': {
+                'id': 'w-1',
+                'title': 'Updated via agent',
+                'status': 'in_progress',
+                'priority': 1,
+                'issue_type': 'task',
+                'created_at': '2026-04-01T09:00:00Z',
+                'updated_at': '2026-04-01T10:00:00Z',
+              },
+            })!,
+          ]);
+
+          expect(state.currentIssues, hasLength(1));
+          expect(state.currentIssues.first.title, 'Updated via agent');
+          expect(state.currentIssues.first.status, 'in_progress');
+          expect(state.currentIssues.first.dependencies, hasLength(1));
+          expect(state.selectedIssue?.title, 'Updated via agent');
+          expect(fakeService.getIssuesCount, 0);
+
+          // Delete removes issue, clears selectedIssue, and triggers refresh.
+          state.applyEventRecords([
+            const BeadsEventRecord(seq: 2, op: 'delete', issueId: 'w-1'),
+          ]);
+
+          expect(state.currentIssues, isEmpty);
+          expect(state.selectedIssue, isNull);
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          expect(fakeService.getIssuesCount, 1);
+        },
+      );
+
+      test('triggers coalesced refresh on dep_add and comment ops', () async {
+        final state = AppState();
+        state.selectedProject = Project('/dummy');
+        final fakeService = FakeBeadsService();
+        state.currentServiceForTesting = fakeService;
+
+        state.applyEventRecords([
+          const BeadsEventRecord(
+            seq: 3,
+            op: 'dep_add',
+            issueId: 'w-2',
+            dep: {'kind': 'blocks', 'target': 'w-1'},
+          ),
+          const BeadsEventRecord(
+            seq: 4,
+            op: 'comment',
+            issueId: 'w-2',
+            comment: {'id': 'c-1', 'author': 'agent', 'text': 'Done'},
+          ),
+        ]);
+
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        expect(fakeService.getIssuesCount, 1);
       });
     });
   });
