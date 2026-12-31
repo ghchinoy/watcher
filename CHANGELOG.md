@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.11.0](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.10.0...agent_watcher-v0.11.0) (2026-12-31)
+
+
+### Features
+
+* modernize macOS signing/packaging (inside-out Developer ID, notarized DMG, portable bundled ICU), upgrade embedded beads to v1.5.1, and migrate to Flutter 3.50 stable CI ([97dac55](https://github.com/ghchinoy/watcher/commit/97dac553aba0494ac9d229c5e6c7a8b9995ca04b))
+* **labels:** add `LabelChip` display, Inspector add/remove mutation, and AND/OR/exclude label filtering across all views ([f93cea5](https://github.com/ghchinoy/watcher/commit/f93cea54409c939e5a8048061df5ef82241c551b), [b899110](https://github.com/ghchinoy/watcher/commit/b89911005951b2fe6d335b0dcbbfffe362f0a846), [3645bd7](https://github.com/ghchinoy/watcher/commit/3645bd70e0e960cb7d43680b1c75b0516c31e598))
+* **ai-assistant:** add multi-provider AI Assistant insights panel (`AIAssistantInsightsPanel`), click-to-execute mutations, local health fallback, and Settings AI Preferences configuration pane ([cb60f63](https://github.com/ghchinoy/watcher/commit/cb60f63911cb03359a3a15e3cb21710feb61b3e5), [11ea9c0](https://github.com/ghchinoy/watcher/commit/11ea9c087c04315ef6d6c74261540a492808b5af), [e5f6297](https://github.com/ghchinoy/watcher/commit/e5f6297bc992966ae3435cc12c8a20553c245865), [339fd0a](https://github.com/ghchinoy/watcher/commit/339fd0a467f4e30aeffe54802e334a22b9be5794), [54cbab7](https://github.com/ghchinoy/watcher/commit/54cbab7ffcf9920a519def8a8c77e261cb29acc6))
+* **schema:** surface schema migration gate (`MigrationGateView`) with local-behind & remote-backed detection, Ghostty TTY flow, build/runtime version mismatch diagnostics, and "Fix Common Issues" button ([16eec5c](https://github.com/ghchinoy/watcher/commit/16eec5c866fc04824e02c1a652d6dd7a1546ee74), [a736099](https://github.com/ghchinoy/watcher/commit/a73609915cb3b44adcd4f3dec72186e7427a1311), [d451736](https://github.com/ghchinoy/watcher/commit/d451736129f0b47e411c4a26b32df3ddde344183), [3f53ffe](https://github.com/ghchinoy/watcher/commit/3f53ffe9cfe22cd52970e294e2f9e1cb13e360b6), [a190301](https://github.com/ghchinoy/watcher/commit/a190301feca0cfca845848789cb65df764df0316))
+* **inspector:** add canonical `bd` fields (`design`, `acceptance_criteria`, `labels`, `started_at`), collapsible sections, and HIG compliance updates ([3e755b3](https://github.com/ghchinoy/watcher/commit/3e755b32f0db6e526c8975792ce75dd985add01e), [2d0d0eb](https://github.com/ghchinoy/watcher/commit/2d0d0eb72fd55ba8d93509d06c2ef2f0e5f7d985))
+* **menus:** add macOS View menu (`Show Inspector ⌘⌥I`, Full Screen) and Help menu ([1f39d60](https://github.com/ghchinoy/watcher/commit/1f39d60de3ef529f761e33a9b427884bccd80588))
+* **daemon:** add thread-safe `check_health` RPC caching ([f149fc7](https://github.com/ghchinoy/watcher/commit/f149fc78bc3799ae53ef367a1810b6cd8121a3c7))
+* warn on outdated `bd` CLI and add `make prune` disk space optimization target ([0d30b36](https://github.com/ghchinoy/watcher/commit/0d30b36a8538cde90e246752f21b4bca51b92f83))
+
+
+### Bug Fixes
+
+* remediate repo health audit P0/P1 Go stdlib floor, lint, CI workflow, formatting, and Dart dependency findings ([c499a0d](https://github.com/ghchinoy/watcher/commit/c499a0d8243d2fece6c789581ad21b4bca3f5d65))
+* **daemon:** make `TestCommentsFlagInjection` hermetic and include stderr on `get_comments` errors ([567f34f](https://github.com/ghchinoy/watcher/commit/567f34fea646417474a4f68078c14f2006628f8d))
+* **ci:** avoid `secrets` context in release workflow step `if` condition ([5d89969](https://github.com/ghchinoy/watcher/commit/5d8996978e29e3cc851106866f6c1636c2dc7b2d))
+* update macOS Podfile deployment target to 12.0 for Xcode 26+ compatibility ([1a508c7](https://github.com/ghchinoy/watcher/commit/1a508c7cee220cf8572e7374b66527bc34734dc0))
+* **copilot:** resolve dynamic Firebase init, restore credentials fallback, and add collapsible local health view ([7e11165](https://github.com/ghchinoy/watcher/commit/7e111653ae71e1bd5afcfe16fde7aeab1f3ccfba), [4d4de86](https://github.com/ghchinoy/watcher/commit/4d4de86599081abad95db79130b7a67d41f311a6))
+* **labels:** remove alignment from `LabelChip` to prevent full-width expansion ([e3079ee](https://github.com/ghchinoy/watcher/commit/e3079ee9c5e0d4c0d3b1e9d7c9fa14ed438898e0))
+* **command-palette:** focus search input on open rather than the outer key handler ([7241399](https://github.com/ghchinoy/watcher/commit/7241399191df982cc3fe73497e2519eef5f869b4))
+* resolve low contrast error text in light/dark modes and merge parent environment `PATH` for subprocesses ([7d0a159](https://github.com/ghchinoy/watcher/commit/7d0a15902bea7225ac1a914d37739cc7bceaf7a1), [9ece248](https://github.com/ghchinoy/watcher/commit/9ece248f0c64ab50c3077949d9a7032a280b68ab))
+
 ## [0.10.0](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.9.0...agent_watcher-v0.10.0) (2026-07-11)
 
 
