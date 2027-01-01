@@ -45,14 +45,14 @@ Early iterations placed Dashboard, Tree, and Kanban view switches in the left-ha
 
 ## Agent Interaction & UI Feedback Loops
 
-**Decision:** Treat Watcher as an active "Controller" that mutates state exclusively via the `bd` CLI, relying on the `Directory.watch` loop to eventually hydrate the UI.
+**Decision:** Treat Watcher as an active "Controller" that mutates state exclusively through the `watcher-daemon` JSON-RPC bridge (backed by the `beads` Go storage library), relying on daemon refreshes and the `bd events tail` / `.beads/backup/` change feeds to hydrate the UI.
 
 **Context:**
 Watcher needs to allow users to update task statuses and priorities, as well as move tasks across the Kanban board, without getting out of sync with AI agents operating in the same repository.
 
 **Implementation Strategy:**
 1. **Interactive Controls:** `IssueInspector` uses `MacosPopupButton`s and the `KanbanScreen` implements `Draggable`/`DragTarget` logic to initiate state changes. 
-2. **Safe Mutation:** These controls call `appState.updateIssue()`, which shells out to `bd update <id> ...`. We *do not* manually construct new `Issue` objects in Dart to update the local state. Instead, we let the file watcher detect the CLI's save operation and trigger a full `getIssues()` refresh 500ms later. This guarantees the UI never drifts from the actual Dolt database state.
+2. **Safe Mutation:** These controls call `appState.updateIssue()`, which sends an `update_issue` JSON-RPC mutation to `watcher-daemon` (with `expected_updated_at` for optimistic concurrency) and refreshes from the authoritative database state rather than synthesizing optimistic local `Issue` models. This guarantees the UI never drifts from the actual Dolt database state.
 3. **Agent Locks:** To prevent a user from accidentally dragging a task away from an active agent, `KanbanCard`s conditionally disable their `Draggable` wrapper and display a Lock icon if `status == 'in_progress'` or if the `owner` field is populated.
 4. **Activity Monitoring:** `BeadsService` parses the `.beads/interactions.jsonl` log file to construct a live `ActivityTicker` on the Dashboard, giving users a real-time, scrolling heartbeat of exactly what agents (or other developers) are doing in the repository.
 5. **Optimistic Concurrency Control (compare-and-swap):** To prevent silent clobbering when developers and AI agents are editing the same issue simultaneously, Watcher implements a compare-and-swap update pattern. Write mutations pass the current `updated_at` timestamp (as read by the client) as `expected_updated_at` to the daemon RPC. The Go daemon checks this against the Dolt database before executing the update; if they mismatch (indicating the issue was changed elsewhere), it returns a custom RPC error (`-32001`) which maps to a `ConflictException` in Dart. AppState catches this, triggers an automatic background data refresh, and alerts the user to review the updated state.
@@ -146,7 +146,7 @@ The state layer now lives in `lib/state/` as four focused components:
 - `SettingsRepository` — all `SharedPreferences` reads/writes, AI model seed + migration.
 - `ProjectRepository` — project list persistence (JSON format, legacy fallback, `Project` model).
 - `WatcherCoordinator` — all timers and file watchers behind a clean `onRefreshNeeded`/`onSyncNeeded`/`onNonSelectedProjectChanged` callback interface.
-- `AppState` — thin reactive view-model (~720 lines). Composes the three repositories and `BeadsService`; exposes user-action methods (`selectProject`, `createIssue`, `addDependency`, etc.).
+- `AppState` — reactive view-model composing the three repositories and `BeadsService`; exposes user-action methods (`selectProject`, `createIssue`, `addDependency`, `applyEventRecords`, etc.).
 
 Services (`BeadsService`, `TmuxService`, `PlannerService`, `GenerativeAiService`) no longer import `main.dart`. They receive dependencies (bd path resolver, GCP config, etc.) via constructor parameters or named arguments, making them independently unit-testable.
 
