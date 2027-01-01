@@ -209,13 +209,21 @@ class _LabelPickerPanelState extends State<_LabelPickerPanel> {
                         style: theme.typography.headline,
                       ),
                     ),
-                    MacosIconButton(
-                      icon: const MacosIcon(
-                        CupertinoIcons.xmark_circle,
-                        size: 16,
-                        color: MacosColors.systemGrayColor,
+                    Semantics(
+                      button: true,
+                      label: 'Close label filter',
+                      excludeSemantics: true,
+                      child: MacosTooltip(
+                        message: 'Close',
+                        child: MacosIconButton(
+                          icon: const MacosIcon(
+                            CupertinoIcons.xmark_circle,
+                            size: 16,
+                            color: MacosColors.systemGrayColor,
+                          ),
+                          onPressed: widget.onClose,
+                        ),
                       ),
-                      onPressed: widget.onClose,
                     ),
                   ],
                 ),

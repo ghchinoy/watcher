@@ -49,7 +49,7 @@ void main() {
                       'text': jsonEncode({
                         'summary':
                             'The database structural check shows minor issues.',
-                        'recommendations': [],
+                        'recommendations': <dynamic>[],
                       }),
                     },
                   ],
@@ -73,7 +73,7 @@ void main() {
 
         expect(didCallMock, isTrue);
         expect(result, isNotNull);
-        final Map<String, dynamic> data = jsonDecode(result!);
+        final data = jsonDecode(result!) as Map<String, dynamic>;
         expect(
           data['summary'],
           'The database structural check shows minor issues.',

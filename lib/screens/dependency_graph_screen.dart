@@ -28,7 +28,7 @@ class DependencyGraphScreen extends StatelessWidget {
         // Collect every issue that participates in a blocks relationship.
         final participantIds = <String>{};
         for (final issue in all) {
-          for (final dep in issue.dependencies ?? []) {
+          for (final dep in issue.dependencies ?? const <Dependency>[]) {
             if (dep.type == 'blocks') {
               participantIds.add(issue.id);
               participantIds.add(dep.dependsOnId);

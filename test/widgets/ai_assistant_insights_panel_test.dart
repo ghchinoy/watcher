@@ -39,7 +39,7 @@ void main() {
     (WidgetTester tester) async {
       final state = await tester.runAsync(() async {
         final s = AppState();
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
         return s;
       });
 
@@ -95,7 +95,7 @@ void main() {
     (WidgetTester tester) async {
       final state = await tester.runAsync(() async {
         final s = AppState();
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
         return s;
       });
 

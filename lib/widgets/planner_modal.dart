@@ -123,9 +123,17 @@ class _PlannerModalState extends State<PlannerModal> {
                   'AI Planner',
                   style: MacosTheme.of(context).typography.title1,
                 ),
-                MacosIconButton(
-                  icon: const MacosIcon(CupertinoIcons.clear),
-                  onPressed: () => Navigator.of(context).pop(),
+                Semantics(
+                  button: true,
+                  label: 'Close AI Planner',
+                  excludeSemantics: true,
+                  child: MacosTooltip(
+                    message: 'Close',
+                    child: MacosIconButton(
+                      icon: const MacosIcon(CupertinoIcons.clear),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
                 ),
               ],
             ),

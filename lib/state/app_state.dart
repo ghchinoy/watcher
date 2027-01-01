@@ -1072,7 +1072,7 @@ class AppState extends ChangeNotifier {
         actor: actorName,
       );
       // Wait a moment before refreshing to allow the daemon to process the export
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
       await _refreshData();
     } catch (e) {
       projectErrors[selectedProject!.path] = 'Failed to create issue: $e';
@@ -1166,7 +1166,7 @@ class AppState extends ChangeNotifier {
     const maxAttempts = 3;
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       // Brief backoff so the OS/Dolt lock settles before respawning.
-      await Future.delayed(Duration(milliseconds: 300 * attempt));
+      await Future<void>.delayed(Duration(milliseconds: 300 * attempt));
 
       // Bail if the user switched projects or the service was torn down.
       if (selectedProject?.path != projectPath || _currentService == null) {
@@ -1367,7 +1367,7 @@ class AppState extends ChangeNotifier {
       );
       // Give the migration ~10 s to complete in the background, then reconnect.
       // The user can also hit Retry in the UI after the terminal closes.
-      await Future.delayed(const Duration(seconds: 10));
+      await Future<void>.delayed(const Duration(seconds: 10));
       if (selectedProject?.path == projectPath) {
         await selectProject(selectedProject!);
       }
@@ -1400,7 +1400,7 @@ class AppState extends ChangeNotifier {
         workingDirectory: projectPath,
       );
       // Let it run, then reconnect after a short delay
-      await Future.delayed(const Duration(seconds: 5));
+      await Future<void>.delayed(const Duration(seconds: 5));
       if (selectedProject?.path == projectPath) {
         await selectProject(selectedProject!);
       }

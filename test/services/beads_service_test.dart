@@ -137,7 +137,7 @@ void main() {
       ]);
 
       // Provide replies to the getVersion calls (id 1, 2, 3)
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       for (final proc in mockProcesses) {
         proc.sendLine('{"jsonrpc":"2.0","result":"1.2.3","id":1}');
         proc.sendLine('{"jsonrpc":"2.0","result":"1.2.3","id":2}');
@@ -196,7 +196,7 @@ void main() {
             mockProcesses[0].mockStdin.writtenLines.isNotEmpty) {
           return false;
         }
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         return true;
       });
 
@@ -269,7 +269,7 @@ void main() {
               mockProcesses[1].mockStdin.writtenLines.isNotEmpty) {
             return false;
           }
-          await Future.delayed(const Duration(milliseconds: 5));
+          await Future<void>.delayed(const Duration(milliseconds: 5));
           return true;
         });
 
@@ -331,7 +331,7 @@ void main() {
         // Wait until mockProcess is registered
         await Future.doWhile(() async {
           if (mockProcesses.isNotEmpty) return false;
-          await Future.delayed(const Duration(milliseconds: 5));
+          await Future<void>.delayed(const Duration(milliseconds: 5));
           return true;
         });
 

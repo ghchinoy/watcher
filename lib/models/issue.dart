@@ -277,7 +277,7 @@ extension IssueDependencies on Issue {
   List<MapEntry<String, Issue>> relatedLinks(List<Issue> all) {
     final byId = _indexFor(all).byId;
     final links = <MapEntry<String, Issue>>[];
-    for (final dep in dependencies ?? []) {
+    for (final dep in dependencies ?? const <Dependency>[]) {
       if (dep.type == 'related' || dep.type == 'discovered-from') {
         final target = byId[dep.dependsOnId];
         if (target != null) links.add(MapEntry(dep.type, target));

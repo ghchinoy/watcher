@@ -185,7 +185,11 @@ class SettingsRepository {
   ) async {
     final modelData = prefs.getStringList('ai_models') ?? [];
     var models = modelData
-        .map((d) => GenerativeModelConfig.fromJson(jsonDecode(d)))
+        .map(
+          (d) => GenerativeModelConfig.fromJson(
+            jsonDecode(d) as Map<String, dynamic>,
+          ),
+        )
         .toList();
     var defaultId = prefs.getString('default_ai_model_id');
 
@@ -313,7 +317,8 @@ class SettingsRepository {
 
   Map<String, DateTime> _loadProjectLastViewed(SharedPreferences prefs) {
     final result = <String, DateTime>{};
-    for (final str in prefs.getStringList('project_last_viewed') ?? []) {
+    for (final str
+        in prefs.getStringList('project_last_viewed') ?? const <String>[]) {
       final parts = str.split('|||');
       if (parts.length == 2) {
         result[parts[0]] = DateTime.parse(parts[1]);

@@ -14,7 +14,7 @@ class KanbanScreen extends StatelessWidget {
   const KanbanScreen({super.key});
 
   void _showCreateIssue(BuildContext context) {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) =>
           MacosSheet(child: CreateIssueModal(appState: appState)),

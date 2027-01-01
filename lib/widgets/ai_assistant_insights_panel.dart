@@ -114,7 +114,7 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         throw Exception('AI returned an empty response.');
       }
 
-      final Map<String, dynamic> data = jsonDecode(jsonStr);
+      final data = jsonDecode(jsonStr) as Map<String, dynamic>;
       final rawRecs = data['recommendations'] as List<dynamic>? ?? [];
 
       if (mounted) {

@@ -77,7 +77,7 @@ class BeadsService {
   Completer<void>? _initCompleter;
 
   bool _isDisposed = false;
-  Function(String)? onModeChanged;
+  void Function(String)? onModeChanged;
 
   /// REL-05: invoked when the daemon process exits UNEXPECTEDLY (non-zero exit
   /// while the service is still in use — e.g. SIGKILL/-9 from OS memory pressure
@@ -373,7 +373,7 @@ class BeadsService {
     for (var line in lines.reversed.take(50)) {
       if (line.trim().isEmpty) continue;
       try {
-        final Map<String, dynamic> data = jsonDecode(line);
+        final data = jsonDecode(line) as Map<String, dynamic>;
         interactions.add(Interaction.fromJson(data));
       } catch (e) {
         _log.warning('Error parsing interaction JSON', error: e);
@@ -456,13 +456,16 @@ class BeadsService {
   }
 
   Future<HealthCheckResult> checkHealth() async {
-    final result = await _sendRpcRequest('check_health', {});
+    final result = await _sendRpcRequest('check_health', <String, dynamic>{});
     return HealthCheckResult.fromJson(result as Map<String, dynamic>);
   }
 
   Future<Map<String, int>?> getSchemaStatus() async {
     try {
-      final result = await _sendRpcRequest('get_schema_status', {});
+      final result = await _sendRpcRequest(
+        'get_schema_status',
+        <String, dynamic>{},
+      );
       if (result is Map) {
         return {
           'databaseVersion': (result['database_version'] as num?)?.toInt() ?? 0,
@@ -476,7 +479,7 @@ class BeadsService {
   }
 
   Future<String?> getVersion() async {
-    final result = await _sendRpcRequest('get_version', {});
+    final result = await _sendRpcRequest('get_version', <String, dynamic>{});
     if (result is String) {
       return result;
     }
@@ -543,7 +546,7 @@ class BeadsService {
   Future<List<Map<String, dynamic>>> getComments(String issueId) async {
     final result = await _sendRpcRequest('get_comments', {'id': issueId});
     if (result is List) {
-      return result.map((e) => Map<String, dynamic>.from(e)).toList();
+      return result.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     }
     return [];
   }

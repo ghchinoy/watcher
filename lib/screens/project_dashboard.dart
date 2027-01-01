@@ -18,7 +18,7 @@ class ProjectDashboard extends StatelessWidget {
   const ProjectDashboard({super.key});
 
   void _showPlanner(BuildContext context) {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) => MacosSheet(
         child: PlannerModal(
@@ -30,7 +30,7 @@ class ProjectDashboard extends StatelessWidget {
   }
 
   void _showCreateIssue(BuildContext context) {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) =>
           MacosSheet(child: CreateIssueModal(appState: appState)),
@@ -497,38 +497,46 @@ class ProjectDashboard extends StatelessWidget {
                                         ],
                                       ),
                                       const SizedBox(height: 12),
-                                      ...appState.currentPeers.map(
-                                        (peer) => Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: 8.0,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const MacosIcon(
-                                                CupertinoIcons.cloud,
-                                                size: 16,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                peer['name'] ?? '',
-                                                style: MacosTheme.of(
-                                                  context,
-                                                ).typography.headline,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Text(
-                                                peer['url'] ?? '',
-                                                style: MacosTheme.of(context)
-                                                    .typography
-                                                    .footnote
-                                                    .copyWith(
-                                                      color: MacosColors
-                                                          .systemGrayColor,
-                                                    ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
+                                        itemCount: appState.currentPeers.length,
+                                        itemBuilder: (context, index) {
+                                          final peer =
+                                              appState.currentPeers[index];
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 8.0,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const MacosIcon(
+                                                  CupertinoIcons.cloud,
+                                                  size: 16,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  peer['name'] ?? '',
+                                                  style: MacosTheme.of(
+                                                    context,
+                                                  ).typography.headline,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  peer['url'] ?? '',
+                                                  style: MacosTheme.of(context)
+                                                      .typography
+                                                      .footnote
+                                                      .copyWith(
+                                                        color: MacosColors
+                                                            .systemGrayColor,
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
                                       ),
                                       const SizedBox(height: 4),
                                       PushButton(

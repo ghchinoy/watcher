@@ -129,7 +129,7 @@ Do NOT use markdown TODOs or other tracking methods, ONLY output the bd commands
 
     // Poll every second until ai_done exists (a plain file, not a symlink).
     while (!(File(donePath).existsSync() && !_isSymlink(donePath))) {
-      await Future.delayed(const Duration(seconds: 1));
+      await Future<void>.delayed(const Duration(seconds: 1));
     }
 
     // Read the output — SEC-04: refuse to read through an attacker-planted

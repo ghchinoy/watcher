@@ -51,7 +51,7 @@ void main() {
       final state = AppState();
       // AppState calls _loadSettings() which calls PackageInfo.fromPlatform()
       // We need to wait for it to complete.
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(state.projects, isEmpty);
       expect(state.selectedProject, isNull);
     });
@@ -103,7 +103,7 @@ void main() {
     test('first-run seed uses gemini-helium as default', () async {
       // Empty prefs → seed path
       final state = AppState();
-      await Future.delayed(const Duration(milliseconds: 200));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
 
       expect(state.aiModels, isNotEmpty);
       final defaultModel = state.defaultAiModel;
@@ -138,7 +138,7 @@ void main() {
         await prefs.remove('model_seed_version');
 
         final state = AppState();
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
 
         // 3.1 removed, old entry migrated in-place to Gemini Helium
         expect(state.aiModels.length, 1);
@@ -169,7 +169,7 @@ void main() {
         await prefs.setInt('model_seed_version', 3);
 
         final state = AppState();
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
 
         // Nothing changed
         expect(state.aiModels.first.identifier, 'gemini-helium');
@@ -446,19 +446,19 @@ class FakeBeadsService implements BeadsService {
   @override
   Future<List<Issue>> getIssues() async {
     getIssuesCount++;
-    await Future.delayed(delay);
+    await Future<void>.delayed(delay);
     return [];
   }
 
   @override
   Future<List<Interaction>> getInteractions() async {
-    await Future.delayed(delay);
+    await Future<void>.delayed(delay);
     return [];
   }
 
   @override
   Future<List<Map<String, String>>> getPeers() async {
-    await Future.delayed(delay);
+    await Future<void>.delayed(delay);
     return [];
   }
 

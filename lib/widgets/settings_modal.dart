@@ -32,7 +32,7 @@ class _SettingsModalState extends State<SettingsModal> {
   bool _showApiKey = false;
 
   void _addModel() {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) => AddModelModal(appState: appState),
     );
@@ -508,22 +508,22 @@ class _SettingsModalState extends State<SettingsModal> {
                                 ),
                               ),
                             ),
-                            child: Column(
-                              children: appState.aiModels.map((model) {
+                            child: ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: appState.aiModels.length,
+                              separatorBuilder: (_, _) => Container(
+                                height: 1,
+                                color: MacosColors.systemGrayColor.withValues(
+                                  alpha: 0.1,
+                                ),
+                              ),
+                              itemBuilder: (context, index) {
+                                final model = appState.aiModels[index];
                                 final isDefault =
                                     appState.defaultAiModelId == model.id;
-                                return Container(
+                                return Padding(
                                   padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    border: model != appState.aiModels.last
-                                        ? Border(
-                                            bottom: BorderSide(
-                                              color: MacosColors.systemGrayColor
-                                                  .withValues(alpha: 0.1),
-                                            ),
-                                          )
-                                        : null,
-                                  ),
                                   child: Row(
                                     children: [
                                       const MacosIcon(
@@ -574,19 +574,27 @@ class _SettingsModalState extends State<SettingsModal> {
                                           child: const Text('Set Default'),
                                         ),
                                       const SizedBox(width: 8),
-                                      MacosIconButton(
-                                        icon: const MacosIcon(
-                                          CupertinoIcons.trash,
-                                          size: 14,
-                                          color: MacosColors.systemRedColor,
+                                      Semantics(
+                                        button: true,
+                                        label: 'Remove ${model.displayName}',
+                                        excludeSemantics: true,
+                                        child: MacosTooltip(
+                                          message: 'Remove model',
+                                          child: MacosIconButton(
+                                            icon: const MacosIcon(
+                                              CupertinoIcons.trash,
+                                              size: 14,
+                                              color: MacosColors.systemRedColor,
+                                            ),
+                                            onPressed: () => appState
+                                                .removeAiModel(model.id),
+                                          ),
                                         ),
-                                        onPressed: () =>
-                                            appState.removeAiModel(model.id),
                                       ),
                                     ],
                                   ),
                                 );
-                              }).toList(),
+                              },
                             ),
                           ),
                           const SizedBox(height: 32),

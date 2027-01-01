@@ -76,18 +76,48 @@ class _TreeNodeState extends State<TreeNode> {
           Row(
             children: [
               if (children.isNotEmpty)
-                GestureDetector(
+                Semantics(
+                  button: true,
+                  label: _isExpanded
+                      ? 'Collapse ${widget.issue.title}'
+                      : 'Expand ${widget.issue.title}',
+                  excludeSemantics: true,
                   onTap: _toggleExpansion,
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 4.0),
-                      child: MacosIcon(
-                        _isExpanded
-                            ? CupertinoIcons.chevron_down
-                            : CupertinoIcons.chevron_right,
-                        size: 12,
-                        color: MacosColors.systemGrayColor,
+                  child: FocusableActionDetector(
+                    mouseCursor: SystemMouseCursors.click,
+                    actions: <Type, Action<Intent>>{
+                      ActivateIntent: CallbackAction<ActivateIntent>(
+                        onInvoke: (_) {
+                          _toggleExpansion();
+                          return null;
+                        },
+                      ),
+                    },
+                    child: MacosTooltip(
+                      message: _isExpanded
+                          ? 'Collapse subtasks'
+                          : 'Expand subtasks',
+                      child: GestureDetector(
+                        onTap: _toggleExpansion,
+                        behavior: HitTestBehavior.opaque,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 4.0),
+                            child: Center(
+                              child: MacosIcon(
+                                _isExpanded
+                                    ? CupertinoIcons.chevron_down
+                                    : CupertinoIcons.chevron_right,
+                                size: 12,
+                                color: MacosColors.systemGrayColor,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -461,7 +461,7 @@ class _IssueInspectorState extends State<IssueInspector> {
   }
 
   void _showAddDependencySheet(BuildContext context) {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (ctx) => _AddDependencySheet(forIssue: widget.issue),
     );
@@ -967,7 +967,7 @@ class _IssueInspectorState extends State<IssueInspector> {
     String title,
     TextEditingController controller,
     BuildContext context,
-    Function(String) onSubmitted,
+    void Function(String) onSubmitted,
   ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

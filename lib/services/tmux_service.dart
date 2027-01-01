@@ -228,7 +228,7 @@ class TmuxService {
           success = true;
           break;
         }
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
 
       if (!success) {

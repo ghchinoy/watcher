@@ -23,7 +23,7 @@ class _TreeViewScreenState extends State<TreeViewScreen> {
   Key _treeKey = UniqueKey();
 
   void _showCreateIssue(BuildContext context) {
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) =>
           MacosSheet(child: CreateIssueModal(appState: appState)),

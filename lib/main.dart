@@ -103,7 +103,7 @@ class _WatcherAppState extends State<WatcherApp> {
   void _showCreateIssue() {
     final context = _rootContext;
     if (context == null || appState.selectedProject == null) return;
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) => CreateIssueModal(appState: appState),
     );
@@ -113,7 +113,7 @@ class _WatcherAppState extends State<WatcherApp> {
     final context = _rootContext;
     final project = appState.selectedProject;
     if (context == null || project == null) return;
-    showMacosSheet(
+    showMacosSheet<void>(
       context: context,
       builder: (context) => PlannerModal(project: project, appState: appState),
     );

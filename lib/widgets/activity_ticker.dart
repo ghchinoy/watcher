@@ -126,9 +126,8 @@ class ActivityTicker extends StatelessWidget {
         interaction.newValue != null) {
       // Legacy support
       try {
-        final Map<String, dynamic> changes = dart_json.jsonDecode(
-          interaction.newValue!,
-        );
+        final changes =
+            dart_json.jsonDecode(interaction.newValue!) as Map<String, dynamic>;
         if (changes.containsKey('priority')) {
           text = 'escalated priority to P${changes['priority']} on';
         } else if (changes.containsKey('owner') ||
