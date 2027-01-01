@@ -93,37 +93,19 @@ class _MigrationGateViewState extends State<MigrationGateView> {
 
   @override
   Widget build(BuildContext context) {
-    final warningColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFB45309),
-        darkColor: Color(0xFFFBBF24),
-      ),
-      context,
-    );
-
-    final errorColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFDC2626),
-        darkColor: Color(0xFFFCA5A5),
-      ),
-      context,
-    );
-
-    final innerBgColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFF4F5F6),
-        darkColor: Color(0xFF28282B),
-      ),
-      context,
-    );
-
-    final innerTextColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFF1A1A1A),
-        darkColor: Color(0xFFF1F2F3),
-      ),
-      context,
-    );
+    final isDark = MacosTheme.of(context).brightness.isDark;
+    final warningColor = isDark
+        ? const Color(0xFFFBBF24)
+        : const Color(0xFFB45309);
+    final errorColor = isDark
+        ? const Color(0xFFFCA5A5)
+        : const Color(0xFFDC2626);
+    final innerBgColor = isDark
+        ? const Color(0xFF28282B)
+        : const Color(0xFFF4F5F6);
+    final innerTextColor = isDark
+        ? const Color(0xFFF1F2F3)
+        : const Color(0xFF1A1A1A);
 
     final gate = widget.gate;
     final commandText = gate.commands.join('\n');
@@ -492,13 +474,10 @@ class SchemaVersionMismatchView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warningColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFB45309),
-        darkColor: Color(0xFFFBBF24),
-      ),
-      context,
-    );
+    final isDark = MacosTheme.of(context).brightness.isDark;
+    final warningColor = isDark
+        ? const Color(0xFFFBBF24)
+        : const Color(0xFFB45309);
 
     return Center(
       child: Padding(

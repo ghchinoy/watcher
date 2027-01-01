@@ -122,4 +122,81 @@ void main() {
       });
     },
   );
+
+  testWidgets(
+    'AIAssistantInsightsPanel resolves dark and light card themes from MacosTheme',
+    (WidgetTester tester) async {
+      final state = await tester.runAsync(() async {
+        final s = AppState();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        return s;
+      });
+
+      expect(state, isNotNull);
+      if (state == null) return;
+
+      state.aiEnabled = false;
+      state.selectedProject = Project('/some/path');
+      state.selectedProjectHealth = HealthCheckResult(
+        status: 'healthy',
+        diagnostics: [],
+      );
+
+      // Dark mode must resolve dark surface (#28282B) and light text (#F1F2F3).
+      await tester.pumpWidget(
+        MacosApp(
+          theme: MacosThemeData.dark(),
+          darkTheme: MacosThemeData.dark(),
+          home: AIAssistantInsightsPanel(appState: state),
+        ),
+      );
+      await tester.pump();
+
+      final darkContainer = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(AIAssistantInsightsPanel),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final darkDecoration = darkContainer.decoration! as BoxDecoration;
+      expect(darkDecoration.color, const Color(0xFF28282B));
+
+      final darkTitle = tester.widget<Text>(
+        find.text('Local Structural Health'),
+      );
+      expect(darkTitle.style?.color, const Color(0xFFF1F2F3));
+
+      // Light mode must resolve light surface (#F4F5F6) and dark text (#1A1A1A).
+      await tester.pumpWidget(
+        MacosApp(
+          theme: MacosThemeData.light(),
+          darkTheme: MacosThemeData.light(),
+          home: AIAssistantInsightsPanel(appState: state),
+        ),
+      );
+      await tester.pump();
+
+      final lightContainer = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(AIAssistantInsightsPanel),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      final lightDecoration = lightContainer.decoration! as BoxDecoration;
+      expect(lightDecoration.color, const Color(0xFFF4F5F6));
+
+      final lightTitle = tester.widget<Text>(
+        find.text('Local Structural Health'),
+      );
+      expect(lightTitle.style?.color, const Color(0xFF1A1A1A));
+
+      await tester.runAsync(() async {
+        state.dispose();
+      });
+    },
+  );
 }

@@ -30,29 +30,16 @@ class _ErrorDisplayViewState extends State<ErrorDisplayView> {
 
   @override
   Widget build(BuildContext context) {
-    final errorColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFC92A2A),
-        darkColor: Color(0xFFFF8787),
-      ),
-      context,
-    );
-
-    final innerBgColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFFF4F5F6),
-        darkColor: Color(0xFF28282B),
-      ),
-      context,
-    );
-
-    final innerTextColor = MacosDynamicColor.resolve(
-      const CupertinoDynamicColor.withBrightness(
-        color: Color(0xFF1A1A1A),
-        darkColor: Color(0xFFF1F2F3),
-      ),
-      context,
-    );
+    final isDark = MacosTheme.of(context).brightness.isDark;
+    final errorColor = isDark
+        ? const Color(0xFFFF8787)
+        : const Color(0xFFC92A2A);
+    final innerBgColor = isDark
+        ? const Color(0xFF28282B)
+        : const Color(0xFFF4F5F6);
+    final innerTextColor = isDark
+        ? const Color(0xFFF1F2F3)
+        : const Color(0xFF1A1A1A);
 
     return Center(
       child: Padding(

@@ -270,21 +270,16 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final cardBgColor = MacosDynamicColor.resolve(
-      CupertinoDynamicColor.withBrightness(
-        color: const Color(0xFFF4F5F6), // light mode background
-        darkColor: const Color(0xFF28282B), // dark mode background
-      ),
-      context,
-    );
-
-    final textColor = MacosDynamicColor.resolve(
-      CupertinoDynamicColor.withBrightness(
-        color: const Color(0xFF1A1A1A), // light mode text
-        darkColor: const Color(0xFFF1F2F3), // dark mode text
-      ),
-      context,
-    );
+    final isDark = MacosTheme.of(context).brightness.isDark;
+    final cardBgColor = isDark
+        ? const Color(0xFF28282B)
+        : const Color(0xFFF4F5F6);
+    final textColor = isDark
+        ? const Color(0xFFF1F2F3)
+        : const Color(0xFF1A1A1A);
+    final errorColor = isDark
+        ? const Color(0xFFFF8787)
+        : const Color(0xFFC92A2A);
 
     final isAiConfigured = widget.appState.isAIAssistantConfigured;
 
@@ -294,7 +289,9 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
         color: cardBgColor,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: MacosColors.systemGrayColor.withValues(alpha: 0.2),
+          color: MacosColors.systemGrayColor.withValues(
+            alpha: isDark ? 0.12 : 0.2,
+          ),
         ),
       ),
       padding: const EdgeInsets.all(18),
@@ -354,6 +351,7 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                       isAiConfigured
                           ? 'Consulting Gemini AI Assistant...'
                           : 'Checking local database health...',
+                      style: TextStyle(color: textColor),
                     ),
                   ],
                 ),
@@ -367,10 +365,7 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                 children: [
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      color: MacosColors.systemRedColor,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: errorColor, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   PushButton(
