@@ -388,6 +388,43 @@ void main() {
         expect(fakeService.getIssuesCount, 1);
       });
     });
+
+    group('cached project activity (watcher-4h4)', () {
+      test(
+        'hasUnreadActivity, getProjectLastActivity, and activity sort read from async cache',
+        () {
+          final state = AppState();
+          final older = Project('/nonexistent/alpha');
+          final newer = Project('/nonexistent/beta');
+          state.projects = [older, newer];
+          state.selectedProject = older;
+
+          final now = DateTime.now();
+          state.setProjectLastActivityForTesting(
+            older.path,
+            now.subtract(const Duration(hours: 3)),
+          );
+          state.setProjectLastActivityForTesting(
+            newer.path,
+            now.subtract(const Duration(minutes: 5)),
+          );
+          state.projectLastViewed[newer.path] = now.subtract(
+            const Duration(hours: 1),
+          );
+
+          expect(state.hasUnreadActivity(older), isFalse); // selected
+          expect(state.hasUnreadActivity(newer), isTrue); // modified > viewed
+          expect(state.getProjectLastActivity(older), '3h');
+          expect(state.getProjectLastActivity(newer), '5m');
+
+          state.sidebarSortOrder = SidebarSortOrder.activity;
+          expect(state.sortedProjects.map((p) => p.path), [
+            newer.path,
+            older.path,
+          ]);
+        },
+      );
+    });
   });
 }
 

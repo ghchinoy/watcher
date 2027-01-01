@@ -100,22 +100,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           const SizedBox(width: 8),
                           MacosTooltip(
-                            message: 'Voice Mode (Watcher Live)',
-                            child: MacosIconButton(
-                              icon: const MacosIcon(
-                                CupertinoIcons.mic,
-                                size: 14,
-                                color: MacosColors.systemGrayColor,
-                              ),
-                              onPressed: () {
-                                // TODO: Implement Watcher Live Modal
-                              },
-                              boxConstraints: const BoxConstraints(),
-                              padding: EdgeInsets.zero,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          MacosTooltip(
                             message: 'Refresh current project',
                             child: MacosIconButton(
                               icon: MacosIcon(

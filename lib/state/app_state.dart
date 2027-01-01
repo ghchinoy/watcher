@@ -158,6 +158,19 @@ class AppState extends ChangeNotifier {
   // Track the last time a project was selected to calculate "unread" badges
   Map<String, DateTime> projectLastViewed = {};
 
+  // Cached mtime of `<project>/.beads/backup/events.jsonl` populated
+  // asynchronously so HomeScreen.build() never performs synchronous disk I/O.
+  final Map<String, DateTime> _projectLastActivity = {};
+
+  @visibleForTesting
+  void setProjectLastActivityForTesting(String projectPath, DateTime? time) {
+    if (time == null) {
+      _projectLastActivity.remove(projectPath);
+    } else {
+      _projectLastActivity[projectPath] = time;
+    }
+  }
+
   String? get error =>
       selectedProject != null ? projectErrors[selectedProject!.path] : null;
 
@@ -305,7 +318,9 @@ class AppState extends ChangeNotifier {
     _watcher = WatcherCoordinator(
       onRefreshNeeded: _refreshData,
       onSyncNeeded: syncPeer,
-      onNonSelectedProjectChanged: (_) => notifyListeners(),
+      onNonSelectedProjectChanged: (projectPath) {
+        unawaited(_refreshProjectLastActivity(projectPath));
+      },
       onEventsBatch: applyEventRecords,
       bdExecutableResolver: () => customBdPath.isNotEmpty ? customBdPath : 'bd',
     );
@@ -578,6 +593,46 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     }
     _setupGlobalWatchers();
+    unawaited(_refreshAllProjectActivity());
+  }
+
+  Future<void> _refreshAllProjectActivity() async {
+    final snapshot = List<Project>.from(projects);
+    var changed = false;
+    for (final project in snapshot) {
+      if (await _updateProjectLastActivityCache(project.path)) {
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
+  Future<void> _refreshProjectLastActivity(String projectPath) async {
+    final changed = await _updateProjectLastActivityCache(projectPath);
+    if (changed) notifyListeners();
+  }
+
+  Future<bool> _updateProjectLastActivityCache(String projectPath) async {
+    final file = File('$projectPath/.beads/backup/events.jsonl');
+    DateTime? nextModified;
+    try {
+      if (await file.exists()) {
+        nextModified = await file.lastModified();
+      }
+    } catch (e) {
+      _log.debug('Could not stat events.jsonl for $projectPath: $e');
+      return false;
+    }
+
+    final previous = _projectLastActivity[projectPath];
+    if (nextModified == null) {
+      return _projectLastActivity.remove(projectPath) != null;
+    }
+    if (previous != nextModified) {
+      _projectLastActivity[projectPath] = nextModified;
+      return true;
+    }
+    return false;
   }
 
   Future<void> _saveProjects() async {
@@ -595,6 +650,7 @@ class AppState extends ChangeNotifier {
     await _saveProjects();
 
     _setupGlobalWatchers(); // Update watchers to include new project
+    unawaited(_refreshProjectLastActivity(path));
 
     // Always navigate to the newly added project so the UI reflects it
     // immediately, regardless of whether another project was previously open.
@@ -674,6 +730,7 @@ class AppState extends ChangeNotifier {
     }
 
     _watcher.cancelGlobalWatcher(project.path);
+    _projectLastActivity.remove(project.path);
 
     if (selectedProject == project) {
       if (projects.isNotEmpty) {
@@ -699,19 +756,15 @@ class AppState extends ChangeNotifier {
     final lastViewed = projectLastViewed[project.path];
     if (lastViewed == null) return false;
 
-    final file = File('${project.path}/.beads/backup/events.jsonl');
-    if (file.existsSync()) {
-      final lastModified = file.lastModifiedSync();
-      return lastModified.isAfter(lastViewed);
-    }
-    return false;
+    final lastModified = _projectLastActivity[project.path];
+    if (lastModified == null) return false;
+    return lastModified.isAfter(lastViewed);
   }
 
   String? getProjectLastActivity(Project project) {
-    final file = File('${project.path}/.beads/backup/events.jsonl');
-    if (!file.existsSync()) return null;
+    final lastModified = _projectLastActivity[project.path];
+    if (lastModified == null) return null;
 
-    final lastModified = file.lastModifiedSync();
     final difference = DateTime.now().difference(lastModified);
 
     if (difference.inMinutes < 1) {
@@ -732,14 +785,8 @@ class AppState extends ChangeNotifier {
       list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     } else {
       list.sort((a, b) {
-        final fileA = File('${a.path}/.beads/backup/events.jsonl');
-        final fileB = File('${b.path}/.beads/backup/events.jsonl');
-        final timeA = fileA.existsSync()
-            ? fileA.lastModifiedSync()
-            : DateTime(1970);
-        final timeB = fileB.existsSync()
-            ? fileB.lastModifiedSync()
-            : DateTime(1970);
+        final timeA = _projectLastActivity[a.path] ?? DateTime(1970);
+        final timeB = _projectLastActivity[b.path] ?? DateTime(1970);
         return timeB.compareTo(timeA); // Newest first
       });
     }
@@ -1084,6 +1131,7 @@ class AppState extends ChangeNotifier {
 
       projectLastViewed[projectPath] = DateTime.now();
       _saveLastViewed();
+      unawaited(_refreshProjectLastActivity(projectPath));
     } catch (e) {
       projectErrors[projectPath] = e.toString();
     } finally {
