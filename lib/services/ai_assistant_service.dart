@@ -106,7 +106,9 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
         final model = ai.generativeModel(
           model: config.identifier,
           generationConfig: GenerationConfig(
-            maxOutputTokens: 2048,
+            // Gemini Helium is a thinking model whose thought tokens count
+            // toward maxOutputTokens; keep generous headroom for JSON output.
+            maxOutputTokens: 8192,
             temperature: 0.2,
             responseMimeType: 'application/json',
           ),
@@ -156,7 +158,7 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
             'generationConfig': {
               'responseMimeType': 'application/json',
               'temperature': 0.2,
-              'maxOutputTokens': 2048,
+              'maxOutputTokens': 8192,
             },
           }),
         );
@@ -177,8 +179,12 @@ Provide high-quality, actionable recommendation items. ONLY return JSON. Do not 
         if (parts == null || parts.isEmpty) {
           throw Exception('No parts returned in Gemini content');
         }
-        final resText = parts[0]['text'] as String?;
-        if (resText == null || resText.isEmpty) {
+        final resText = parts
+            .whereType<Map>()
+            .where((p) => p['thought'] != true && p['text'] is String)
+            .map((p) => p['text'] as String)
+            .join();
+        if (resText.isEmpty) {
           throw Exception('Gemini API returned an empty response text.');
         }
         responseText = resText;

@@ -14,8 +14,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         var didCallMock = false;
@@ -23,7 +23,7 @@ void main() {
           didCallMock = true;
           expect(
             request.url.toString(),
-            contains('models/gemini-3.5-flash:generateContent'),
+            contains('models/gemini-helium:generateContent'),
           );
           expect(request.url.queryParameters['key'], 'dummy-gemini-key');
           expect(request.method, 'POST');
@@ -34,12 +34,17 @@ void main() {
             payload['generationConfig']['responseMimeType'],
             'application/json',
           );
+          expect(
+            payload['generationConfig']['maxOutputTokens'],
+            greaterThanOrEqualTo(8192),
+          );
 
           final responseJson = {
             'candidates': [
               {
                 'content': {
                   'parts': [
+                    {'thought': true, 'text': 'Analyzing graph...'},
                     {
                       'text': jsonEncode({
                         'summary':
@@ -82,8 +87,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final result = await GenerativeAiService.generateHealthInsights(
@@ -105,8 +110,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final issue = Issue(
@@ -126,15 +131,22 @@ void main() {
           didCallMock = true;
           expect(
             request.url.toString(),
-            contains('models/gemini-3.5-flash:generateContent'),
+            contains('models/gemini-helium:generateContent'),
           );
           expect(request.url.queryParameters['key'], 'dummy-gemini-key');
+
+          final payload = jsonDecode(request.body);
+          expect(
+            payload['generationConfig']['maxOutputTokens'],
+            greaterThanOrEqualTo(2048),
+          );
 
           final responseJson = {
             'candidates': [
               {
                 'content': {
                   'parts': [
+                    {'thought': true, 'text': 'Summarizing...'},
                     {'text': 'Fixed the initialization race condition.'},
                   ],
                 },
@@ -166,8 +178,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final issue = Issue(

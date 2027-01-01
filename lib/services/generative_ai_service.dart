@@ -77,7 +77,10 @@ Resolution Summary:
         final model = ai.generativeModel(
           model: config.identifier,
           generationConfig: GenerationConfig(
-            maxOutputTokens: 250,
+            // Gemini Helium is a thinking model whose thought tokens count
+            // toward maxOutputTokens; 250 tokens can be exhausted by thinking
+            // before any summary text is emitted.
+            maxOutputTokens: 2048,
             temperature: 0.2,
           ),
         );
@@ -113,7 +116,7 @@ Resolution Summary:
                 ],
               },
             ],
-            'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 250},
+            'generationConfig': {'temperature': 0.2, 'maxOutputTokens': 2048},
           }),
         );
 
@@ -133,8 +136,13 @@ Resolution Summary:
         if (parts == null || parts.isEmpty) {
           throw Exception('No parts returned in Gemini content');
         }
-        final text = parts[0]['text'] as String?;
-        return text?.trim();
+        final text = parts
+            .whereType<Map>()
+            .where((p) => p['thought'] != true && p['text'] is String)
+            .map((p) => p['text'] as String)
+            .join()
+            .trim();
+        return text.isEmpty ? null : text;
       } catch (e) {
         _log.error(
           'Generative AI summarization error via direct Gemini',
@@ -231,8 +239,9 @@ Only return valid JSON following the schema. Do not return any markdown markdown
         final model = ai.generativeModel(
           model: config.identifier,
           generationConfig: GenerationConfig(
-            maxOutputTokens:
-                2048, // HIG-FIX: expanded from 1000 to prevent JSON truncation
+            // Gemini Helium is a thinking model whose thought tokens count
+            // toward maxOutputTokens; keep generous headroom for JSON output.
+            maxOutputTokens: 8192,
             temperature: 0.2,
             responseMimeType: 'application/json',
           ),
@@ -284,7 +293,7 @@ Only return valid JSON following the schema. Do not return any markdown markdown
             'generationConfig': {
               'responseMimeType': 'application/json',
               'temperature': 0.2,
-              'maxOutputTokens': 2048,
+              'maxOutputTokens': 8192,
             },
           }),
         );
@@ -305,20 +314,22 @@ Only return valid JSON following the schema. Do not return any markdown markdown
         if (parts == null || parts.isEmpty) {
           throw Exception('No parts returned in Gemini content');
         }
-        String? text = parts[0]['text'] as String?;
-        if (text != null) {
-          text = text.trim();
-          if (text.startsWith('```json')) {
-            text = text.substring(7);
-          } else if (text.startsWith('```')) {
-            text = text.substring(3);
-          }
-          if (text.endsWith('```')) {
-            text = text.substring(0, text.length - 3);
-          }
-          text = text.trim();
+        String text = parts
+            .whereType<Map>()
+            .where((p) => p['thought'] != true && p['text'] is String)
+            .map((p) => p['text'] as String)
+            .join()
+            .trim();
+        if (text.isEmpty) return null;
+        if (text.startsWith('```json')) {
+          text = text.substring(7);
+        } else if (text.startsWith('```')) {
+          text = text.substring(3);
         }
-        return text;
+        if (text.endsWith('```')) {
+          text = text.substring(0, text.length - 3);
+        }
+        return text.trim();
       } catch (e) {
         _log.error(
           'Generative AI health insights error via direct Gemini',

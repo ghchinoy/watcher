@@ -15,8 +15,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final context = AIAssistantContext(
@@ -60,8 +60,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final context = AIAssistantContext(
@@ -75,7 +75,7 @@ void main() {
           didCallMock = true;
           expect(
             request.url.toString(),
-            contains('models/gemini-3.5-flash:generateContent'),
+            contains('models/gemini-helium:generateContent'),
           );
           expect(request.url.queryParameters['key'], 'dummy-gemini-key');
           expect(request.method, 'POST');
@@ -86,12 +86,17 @@ void main() {
             payload['generationConfig']['responseMimeType'],
             'application/json',
           );
+          expect(
+            payload['generationConfig']['maxOutputTokens'],
+            greaterThanOrEqualTo(8192),
+          );
 
           final responseJson = {
             'candidates': [
               {
                 'content': {
                   'parts': [
+                    {'thought': true, 'text': 'Internal reasoning...'},
                     {
                       'text': jsonEncode({
                         'narrative': 'The project is in excellent health.',
@@ -139,8 +144,8 @@ void main() {
         final config = GenerativeModelConfig(
           id: 'test-model',
           displayName: 'Test Model',
-          identifier: 'gemini-3.5-flash',
-          region: 'us-central1',
+          identifier: 'gemini-helium',
+          region: 'global',
         );
 
         final context = AIAssistantContext(

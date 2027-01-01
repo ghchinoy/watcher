@@ -107,7 +107,7 @@ class SettingsRepository {
 
   /// Current model-seed schema version. Increment when the default
   /// aiModels list changes so existing installs receive a migration pass.
-  static const int _currentModelSeedVersion = 2;
+  static const int _currentModelSeedVersion = 3;
 
   static const _defaults = (
     syncIntervalMinutes: 5,
@@ -192,7 +192,7 @@ class SettingsRepository {
     if (models.isEmpty) {
       // First run: seed current defaults.
       models = _defaultModels();
-      defaultId = 'default-flash-3.5';
+      defaultId = 'default-gemini-helium';
       await prefs.setInt('model_seed_version', _currentModelSeedVersion);
       await _persistAiModels(prefs, models, defaultId);
     } else {
@@ -200,17 +200,70 @@ class SettingsRepository {
       final seedVersion = prefs.getInt('model_seed_version') ?? 1;
       if (seedVersion < _currentModelSeedVersion) {
         bool migrated = false;
+
+        // v3: remove deprecated Gemini 3.1 models.
+        final beforeCount = models.length;
+        models.removeWhere(
+          (m) => m.identifier.toLowerCase().startsWith('gemini-3.1'),
+        );
+        if (models.length != beforeCount) {
+          migrated = true;
+        }
+
+        // v2/v3: upgrade legacy default flash models to Gemini Helium.
         for (int i = 0; i < models.length; i++) {
-          if (models[i].identifier == 'gemini-3-flash-preview') {
+          final idLower = models[i].identifier.toLowerCase();
+          if (idLower == 'gemini-3-flash-preview' ||
+              idLower == 'gemini-3.5-flash') {
             models[i] = GenerativeModelConfig(
               id: models[i].id,
-              displayName: 'Gemini 3.5 Flash',
-              identifier: 'gemini-3.5-flash',
+              displayName: 'Gemini Helium',
+              identifier: 'gemini-helium',
               region: 'global',
             );
             migrated = true;
           }
         }
+
+        // Deduplicate if multiple legacy entries upgraded to gemini-helium.
+        final seenHelium = <String>{};
+        final deduped = <GenerativeModelConfig>[];
+        for (final m in models) {
+          if (m.identifier == 'gemini-helium') {
+            if (seenHelium.isNotEmpty) {
+              if (defaultId == m.id) defaultId = seenHelium.first;
+              migrated = true;
+              continue;
+            }
+            seenHelium.add(m.id);
+          }
+          deduped.add(m);
+        }
+        models = deduped;
+
+        // Ensure Gemini Helium is present and becomes default if defaultId was
+        // missing or pointed to a removed 3.1 model.
+        var helium = models
+            .where((m) => m.identifier == 'gemini-helium')
+            .firstOrNull;
+        if (helium == null) {
+          helium = const GenerativeModelConfig(
+            id: 'default-gemini-helium',
+            displayName: 'Gemini Helium',
+            identifier: 'gemini-helium',
+            region: 'global',
+          );
+          models.insert(0, helium);
+          migrated = true;
+        }
+
+        final defaultExists =
+            defaultId != null && models.any((m) => m.id == defaultId);
+        if (!defaultExists) {
+          defaultId = helium.id;
+          migrated = true;
+        }
+
         if (migrated) await _persistAiModels(prefs, models, defaultId);
         await prefs.setInt('model_seed_version', _currentModelSeedVersion);
       }
@@ -221,9 +274,9 @@ class SettingsRepository {
 
   List<GenerativeModelConfig> _defaultModels() => [
     const GenerativeModelConfig(
-      id: 'default-flash-3.5',
-      displayName: 'Gemini 3.5 Flash',
-      identifier: 'gemini-3.5-flash',
+      id: 'default-gemini-helium',
+      displayName: 'Gemini Helium',
+      identifier: 'gemini-helium',
       region: 'global',
     ),
     const GenerativeModelConfig(

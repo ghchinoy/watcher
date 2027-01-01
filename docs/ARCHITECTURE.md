@@ -76,7 +76,7 @@ For complex planning or health assessments where user interaction/approval is re
 
 ### 2. Background Agents (Direct API)
 For automated, non-interactive tasks, Watcher calls the Gemini API directly via the `firebase_ai` package.
-1. **The Summarization Pipeline:** When a task is closed, `AppState` triggers an asynchronous call to `GenerativeAiService`. It uses `gemini-3-flash-preview` (via Vertex AI) to summarize the resolution based on comment history and description context.
+1. **The Summarization Pipeline:** When a task is closed, `AppState` triggers an asynchronous call to `GenerativeAiService`. It defaults to `gemini-helium` (Gemini Helium, global region) via Direct Gemini API or Vertex AI (`firebase_ai`) to summarize the resolution based on comment history and description context.
 2. **System Comments:** The resulting summary is posted back to the issue as a system comment (e.g., `🤖 Resolution Summary: ...`), ensuring the resolution intent is captured in the `interactions.jsonl` audit trail and dashboard ticker.
 
 ### 3. Copilot Health, Diagnostics & AI Assistant Suite (Unified Analysis)

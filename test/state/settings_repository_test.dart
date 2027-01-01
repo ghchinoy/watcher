@@ -60,10 +60,11 @@ void main() {
   // ── AI model seeding ───────────────────────────────────────────────────────
 
   group('AI model seeding', () {
-    test('first-run seeds gemini-3.5-flash as the default', () async {
+    test('first-run seeds gemini-helium as the default', () async {
       final s = await repo.load();
       expect(s.aiModels, isNotEmpty);
-      expect(s.defaultAiModel?.identifier, 'gemini-3.5-flash');
+      expect(s.defaultAiModel?.identifier, 'gemini-helium');
+      expect(s.defaultAiModel?.displayName, 'Gemini Helium');
       expect(s.defaultAiModel?.region, 'global');
     });
 
@@ -73,47 +74,95 @@ void main() {
         await repo.load();
         final s2 = await repo.load();
         expect(s2.aiModels.length, greaterThanOrEqualTo(2));
-        expect(s2.defaultAiModel?.identifier, 'gemini-3.5-flash');
+        expect(s2.defaultAiModel?.identifier, 'gemini-helium');
       },
     );
 
     test(
-      'v2 migration upgrades gemini-3-flash-preview to gemini-3.5-flash',
+      'v3 migration upgrades legacy defaults to gemini-helium and removes 3.1 models',
       () async {
-        final oldModel = GenerativeModelConfig(
+        final oldPreview = GenerativeModelConfig(
           id: 'default-flash-3',
           displayName: 'Gemini 3 Flash (Preview)',
           identifier: 'gemini-3-flash-preview',
           region: 'global',
         );
+        final old31 = GenerativeModelConfig(
+          id: 'legacy-31',
+          displayName: 'Gemini 3.1 Flash Lite',
+          identifier: 'gemini-3.1-flash-lite',
+          region: 'global',
+        );
         SharedPreferences.setMockInitialValues({
-          'ai_models': [jsonEncode(oldModel.toJson())],
-          'default_ai_model_id': 'default-flash-3',
+          'ai_models': [
+            jsonEncode(oldPreview.toJson()),
+            jsonEncode(old31.toJson()),
+          ],
+          'default_ai_model_id': 'legacy-31',
           // model_seed_version absent → treated as v1
         });
 
         final s = await repo.load();
-        expect(s.aiModels.first.identifier, 'gemini-3.5-flash');
+        expect(
+          s.aiModels.any((m) => m.identifier.startsWith('gemini-3.1')),
+          isFalse,
+        );
+        expect(s.aiModels, hasLength(1));
+        expect(s.aiModels.first.identifier, 'gemini-helium');
         expect(s.aiModels.first.id, 'default-flash-3'); // id preserved
-        expect(s.defaultAiModel?.identifier, 'gemini-3.5-flash');
+        expect(s.defaultAiModel?.identifier, 'gemini-helium');
       },
     );
 
-    test('migration is idempotent for already-migrated installs', () async {
+    test(
+      'v3 migration upgrades v2 gemini-3.5-flash installs and prunes 3.1 models',
+      () async {
+        final v2Model = GenerativeModelConfig(
+          id: 'default-flash-3.5',
+          displayName: 'Gemini 3.5 Flash',
+          identifier: 'gemini-3.5-flash',
+          region: 'global',
+        );
+        final model31 = GenerativeModelConfig(
+          id: 'user-31',
+          displayName: 'Gemini 3.1 Pro',
+          identifier: 'gemini-3.1-pro',
+          region: 'global',
+        );
+        SharedPreferences.setMockInitialValues({
+          'ai_models': [
+            jsonEncode(v2Model.toJson()),
+            jsonEncode(model31.toJson()),
+          ],
+          'default_ai_model_id': 'default-flash-3.5',
+          'model_seed_version': 2,
+        });
+
+        final s = await repo.load();
+        expect(
+          s.aiModels.any((m) => m.identifier.startsWith('gemini-3.1')),
+          isFalse,
+        );
+        expect(s.aiModels.single.identifier, 'gemini-helium');
+        expect(s.defaultAiModel?.identifier, 'gemini-helium');
+      },
+    );
+
+    test('migration is idempotent for already-migrated v3 installs', () async {
       final currentModel = GenerativeModelConfig(
-        id: 'default-flash-3.5',
-        displayName: 'Gemini 3.5 Flash',
-        identifier: 'gemini-3.5-flash',
+        id: 'default-gemini-helium',
+        displayName: 'Gemini Helium',
+        identifier: 'gemini-helium',
         region: 'global',
       );
       SharedPreferences.setMockInitialValues({
         'ai_models': [jsonEncode(currentModel.toJson())],
-        'default_ai_model_id': 'default-flash-3.5',
-        'model_seed_version': 2,
+        'default_ai_model_id': 'default-gemini-helium',
+        'model_seed_version': 3,
       });
 
       final s = await repo.load();
-      expect(s.aiModels.first.identifier, 'gemini-3.5-flash');
+      expect(s.aiModels.first.identifier, 'gemini-helium');
     });
   });
 

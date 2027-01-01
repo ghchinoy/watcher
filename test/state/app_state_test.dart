@@ -100,7 +100,7 @@ void main() {
       },
     );
 
-    test('first-run seed uses gemini-3.5-flash as default', () async {
+    test('first-run seed uses gemini-helium as default', () async {
       // Empty prefs → seed path
       final state = AppState();
       await Future.delayed(const Duration(milliseconds: 200));
@@ -108,63 +108,72 @@ void main() {
       expect(state.aiModels, isNotEmpty);
       final defaultModel = state.defaultAiModel;
       expect(defaultModel, isNotNull);
-      expect(defaultModel!.identifier, 'gemini-3.5-flash');
+      expect(defaultModel!.identifier, 'gemini-helium');
       expect(defaultModel.region, 'global');
     });
 
     test(
-      'v2 migration replaces gemini-3-flash-preview in existing installs',
+      'v3 migration replaces legacy defaults with gemini-helium and removes 3.1 models',
       () async {
-        // Simulate an existing install: saved ai_models list with the old
-        // preview identifier, seed version absent (defaults to 1).
+        // Simulate an existing install with legacy preview + a 3.1 model,
+        // seed version absent (defaults to 1).
         final oldModel = GenerativeModelConfig(
           id: 'default-flash-3',
           displayName: 'Gemini 3 Flash (Preview)',
           identifier: 'gemini-3-flash-preview',
           region: 'global',
         );
+        final removed31 = GenerativeModelConfig(
+          id: 'old-31',
+          displayName: 'Gemini 3.1 Flash Lite',
+          identifier: 'gemini-3.1-flash-lite',
+          region: 'global',
+        );
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setStringList('ai_models', [jsonEncode(oldModel.toJson())]);
+        await prefs.setStringList('ai_models', [
+          jsonEncode(oldModel.toJson()),
+          jsonEncode(removed31.toJson()),
+        ]);
         await prefs.setString('default_ai_model_id', 'default-flash-3');
         await prefs.remove('model_seed_version');
 
         final state = AppState();
         await Future.delayed(const Duration(milliseconds: 200));
 
-        // The old entry should have been migrated in-place
+        // 3.1 removed, old entry migrated in-place to Gemini Helium
         expect(state.aiModels.length, 1);
         expect(state.aiModels.first.id, 'default-flash-3'); // id preserved
-        expect(state.aiModels.first.identifier, 'gemini-3.5-flash');
+        expect(state.aiModels.first.identifier, 'gemini-helium');
         expect(state.aiModels.first.region, 'global');
 
         // defaultAiModelId still resolves correctly
-        expect(state.defaultAiModel?.identifier, 'gemini-3.5-flash');
+        expect(state.defaultAiModel?.identifier, 'gemini-helium');
       },
     );
 
     test(
-      'v2 migration is idempotent for installs already on current seed',
+      'v3 migration is idempotent for installs already on current seed',
       () async {
-        // Simulate an install already on v2
+        // Simulate an install already on v3
         final currentModel = GenerativeModelConfig(
-          id: 'default-flash-3.5',
-          displayName: 'Gemini 3.5 Flash',
-          identifier: 'gemini-3.5-flash',
+          id: 'default-gemini-helium',
+          displayName: 'Gemini Helium',
+          identifier: 'gemini-helium',
           region: 'global',
         );
         final prefs = await SharedPreferences.getInstance();
         await prefs.setStringList('ai_models', [
           jsonEncode(currentModel.toJson()),
         ]);
-        await prefs.setString('default_ai_model_id', 'default-flash-3.5');
-        await prefs.setInt('model_seed_version', 2);
+        await prefs.setString('default_ai_model_id', 'default-gemini-helium');
+        await prefs.setInt('model_seed_version', 3);
 
         final state = AppState();
         await Future.delayed(const Duration(milliseconds: 200));
 
         // Nothing changed
-        expect(state.aiModels.first.identifier, 'gemini-3.5-flash');
-        expect(state.defaultAiModel?.identifier, 'gemini-3.5-flash');
+        expect(state.aiModels.first.identifier, 'gemini-helium');
+        expect(state.defaultAiModel?.identifier, 'gemini-helium');
       },
     );
 
