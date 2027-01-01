@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 import '../main.dart';
 import '../models/issue.dart';
+import '../widgets/sidebar_toggle_button.dart';
 import '../widgets/view_mode_segmented_control.dart';
 import '../widgets/tree_node.dart';
 import '../widgets/create_issue_modal.dart';
@@ -169,12 +170,7 @@ class _TreeViewScreenState extends State<TreeViewScreen> {
 
         return MacosScaffold(
           toolBar: ToolBar(
-            leading: MacosIconButton(
-              icon: const MacosIcon(CupertinoIcons.sidebar_left),
-              onPressed: () {
-                MacosWindowScope.of(context).toggleSidebar();
-              },
-            ),
+            leading: const SidebarToggleButton(),
             title: Text(appState.selectedProject!.name),
             actions: [
               ToolBarIconButton(

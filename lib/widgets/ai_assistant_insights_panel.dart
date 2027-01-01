@@ -4,6 +4,7 @@ import 'package:macos_ui/macos_ui.dart';
 import '../state/app_state.dart';
 import '../services/generative_ai_service.dart';
 import '../models/issue.dart';
+import '../utils/accessibility_utils.dart';
 import '../utils/dialog_utils.dart';
 
 class AIAssistantInsightsPanel extends StatefulWidget {
@@ -461,7 +462,10 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
                     children: [
                       AnimatedRotation(
                         turns: _localHealthExpanded ? 0.25 : 0,
-                        duration: const Duration(milliseconds: 150),
+                        duration: adaptiveDuration(
+                          context,
+                          const Duration(milliseconds: 150),
+                        ),
                         child: MacosIcon(
                           CupertinoIcons.chevron_right,
                           size: 12,
@@ -525,7 +529,10 @@ class _AIAssistantInsightsPanelState extends State<AIAssistantInsightsPanel> {
               crossFadeState: _localHealthExpanded
                   ? CrossFadeState.showFirst
                   : CrossFadeState.showSecond,
-              duration: const Duration(milliseconds: 150),
+              duration: adaptiveDuration(
+                context,
+                const Duration(milliseconds: 150),
+              ),
             ),
           ],
         ],

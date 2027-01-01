@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 import '../main.dart';
 import '../models/issue.dart';
+import '../utils/accessibility_utils.dart';
 import 'label_chip.dart';
 import 'priority_badge.dart';
 
@@ -32,7 +33,13 @@ class KanbanCard extends StatelessWidget {
               context,
             ),
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: MacosTheme.of(context).dividerColor),
+            border: Border.all(
+              color: isHighContrast(context)
+                  ? MacosTheme.of(context).typography.body.color ??
+                        MacosTheme.of(context).dividerColor
+                  : MacosTheme.of(context).dividerColor,
+              width: isHighContrast(context) ? 1.25 : 1.0,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -77,20 +77,24 @@ class _ProjectSettingsScreenState extends State<ProjectSettingsScreen> {
         return MacosScaffold(
           toolBar: ToolBar(
             title: const Text('Project Settings'),
-            leading: MacosTooltip(
-              message: 'Back to Dashboard',
-              useMousePosition: false,
-              child: MacosIconButton(
-                icon: const MacosIcon(CupertinoIcons.back, size: 20),
-                boxConstraints: const BoxConstraints(
-                  minHeight: 20,
-                  minWidth: 20,
-                  maxWidth: 48,
-                  maxHeight: 38,
+            leading: Semantics(
+              button: true,
+              label: 'Back to Dashboard',
+              child: MacosTooltip(
+                message: 'Back to Dashboard',
+                useMousePosition: false,
+                child: MacosIconButton(
+                  icon: const MacosIcon(CupertinoIcons.back, size: 20),
+                  boxConstraints: const BoxConstraints(
+                    minHeight: 24,
+                    minWidth: 24,
+                    maxWidth: 48,
+                    maxHeight: 38,
+                  ),
+                  onPressed: () {
+                    context.go('/');
+                  },
                 ),
-                onPressed: () {
-                  context.go('/');
-                },
               ),
             ),
           ),

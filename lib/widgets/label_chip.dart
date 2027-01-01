@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
+import '../utils/accessibility_utils.dart';
 
 /// UI-01 (r1f.4 sibling): a single, reusable label chip used across the app
 /// so padding, sizing, and colors stay consistent — mirrors [PriorityBadge]'s
@@ -101,6 +102,7 @@ class LabelChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = colorFor(label, context);
+    final highContrast = isHighContrast(context);
     return Semantics(
       label: 'Label $label',
       child: MacosTooltip(
@@ -113,7 +115,9 @@ class LabelChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: color.withValues(alpha: 0.3)),
+            border: Border.all(
+              color: color.withValues(alpha: highContrast ? 0.85 : 0.3),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -132,14 +136,32 @@ class LabelChip extends StatelessWidget {
                 Semantics(
                   button: true,
                   label: 'Remove label $label',
-                  child: GestureDetector(
-                    onTap: onRemove,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: MacosIcon(
-                        CupertinoIcons.xmark,
-                        size: compact ? 8 : 9,
-                        color: color,
+                  onTap: onRemove,
+                  child: FocusableActionDetector(
+                    mouseCursor: SystemMouseCursors.click,
+                    actions: <Type, Action<Intent>>{
+                      ActivateIntent: CallbackAction<ActivateIntent>(
+                        onInvoke: (_) {
+                          onRemove?.call();
+                          return null;
+                        },
+                      ),
+                    },
+                    child: GestureDetector(
+                      onTap: onRemove,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 16,
+                          minHeight: 16,
+                        ),
+                        child: Center(
+                          child: MacosIcon(
+                            CupertinoIcons.xmark,
+                            size: compact ? 8 : 9,
+                            color: color,
+                          ),
+                        ),
                       ),
                     ),
                   ),

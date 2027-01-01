@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../main.dart';
 import '../models/issue.dart';
 import '../state/app_state.dart';
+import '../utils/accessibility_utils.dart';
 import '../utils/dialog_utils.dart';
 import '../utils/date_formatters.dart';
 import 'label_chip.dart';
@@ -1037,7 +1038,10 @@ class _CollapsibleSection extends StatelessWidget {
                   // Animated chevron.
                   AnimatedRotation(
                     turns: expanded ? 0.25 : 0,
-                    duration: const Duration(milliseconds: 150),
+                    duration: adaptiveDuration(
+                      context,
+                      const Duration(milliseconds: 150),
+                    ),
                     child: MacosIcon(
                       CupertinoIcons.chevron_right,
                       size: 11,
@@ -1061,7 +1065,10 @@ class _CollapsibleSection extends StatelessWidget {
           crossFadeState: expanded
               ? CrossFadeState.showFirst
               : CrossFadeState.showSecond,
-          duration: const Duration(milliseconds: 150),
+          duration: adaptiveDuration(
+            context,
+            const Duration(milliseconds: 150),
+          ),
         ),
       ],
     );

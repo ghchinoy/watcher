@@ -83,35 +83,49 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Expanded(child: Text('PROJECTS')),
                         if (appState.selectedProject != null) ...[
-                          MacosTooltip(
-                            message: 'Search Issues (⌘P)',
-                            child: MacosIconButton(
-                              icon: const MacosIcon(
-                                CupertinoIcons.search,
-                                size: 14,
-                                color: MacosColors.systemGrayColor,
+                          Semantics(
+                            button: true,
+                            label: 'Search Issues',
+                            child: MacosTooltip(
+                              message: 'Search Issues (⌘P)',
+                              child: MacosIconButton(
+                                icon: const MacosIcon(
+                                  CupertinoIcons.search,
+                                  size: 14,
+                                  color: MacosColors.systemGrayColor,
+                                ),
+                                onPressed: () {
+                                  CommandPalette.show(context);
+                                },
+                                boxConstraints: const BoxConstraints(
+                                  minWidth: 20,
+                                  minHeight: 20,
+                                ),
+                                padding: const EdgeInsets.all(2),
                               ),
-                              onPressed: () {
-                                CommandPalette.show(context);
-                              },
-                              boxConstraints: const BoxConstraints(),
-                              padding: EdgeInsets.zero,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          MacosTooltip(
-                            message: 'Refresh current project',
-                            child: MacosIconButton(
-                              icon: MacosIcon(
-                                CupertinoIcons.refresh,
-                                size: 14,
-                                color: appState.isRefreshing
-                                    ? MacosTheme.of(context).primaryColor
-                                    : MacosColors.systemGrayColor,
+                          const SizedBox(width: 4),
+                          Semantics(
+                            button: true,
+                            label: 'Refresh current project',
+                            child: MacosTooltip(
+                              message: 'Refresh current project (⌘R)',
+                              child: MacosIconButton(
+                                icon: MacosIcon(
+                                  CupertinoIcons.refresh,
+                                  size: 14,
+                                  color: appState.isRefreshing
+                                      ? MacosTheme.of(context).primaryColor
+                                      : MacosColors.systemGrayColor,
+                                ),
+                                onPressed: appState.refreshActiveProject,
+                                boxConstraints: const BoxConstraints(
+                                  minWidth: 20,
+                                  minHeight: 20,
+                                ),
+                                padding: const EdgeInsets.all(2),
                               ),
-                              onPressed: appState.refreshActiveProject,
-                              boxConstraints: const BoxConstraints(),
-                              padding: EdgeInsets.zero,
                             ),
                           ),
                         ],
@@ -172,33 +186,40 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     Widget? trailingWidget;
                     if (isSelected) {
-                      trailingWidget = MacosIconButton(
-                        icon: const MacosIcon(
-                          CupertinoIcons.clear_circled,
-                          size: 14,
+                      trailingWidget = Semantics(
+                        button: true,
+                        label: 'Remove project ${p.name}',
+                        child: MacosTooltip(
+                          message: 'Remove ${p.name} from sidebar',
+                          child: MacosIconButton(
+                            icon: const MacosIcon(
+                              CupertinoIcons.clear_circled,
+                              size: 14,
+                            ),
+                            onPressed: () async {
+                              final ok = await appState.removeProject(p);
+                              if (!context.mounted) return;
+                              if (!ok) {
+                                await DialogUtils.showError(
+                                  context,
+                                  title: 'Could Not Remove Project',
+                                  message:
+                                      'Failed to remove "${p.name}". Your projects '
+                                      'could not be saved. Please try again.',
+                                );
+                                return;
+                              }
+                              if (appState.projects.isEmpty) {
+                                context.go('/settings');
+                              }
+                            },
+                            boxConstraints: const BoxConstraints(
+                              minWidth: 20,
+                              minHeight: 20,
+                            ),
+                            padding: const EdgeInsets.all(2),
+                          ),
                         ),
-                        onPressed: () async {
-                          final ok = await appState.removeProject(p);
-                          if (!context.mounted) return;
-                          if (!ok) {
-                            await DialogUtils.showError(
-                              context,
-                              title: 'Could Not Remove Project',
-                              message:
-                                  'Failed to remove "${p.name}". Your projects '
-                                  'could not be saved. Please try again.',
-                            );
-                            return;
-                          }
-                          if (appState.projects.isEmpty) {
-                            context.go('/settings');
-                          }
-                        },
-                        boxConstraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        padding: EdgeInsets.zero,
                       );
                     } else if (appState.hasUnreadActivity(p)) {
                       trailingWidget = Container(

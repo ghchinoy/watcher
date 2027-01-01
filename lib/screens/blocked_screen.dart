@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:macos_ui/macos_ui.dart';
 import '../main.dart';
 import '../models/issue.dart';
+import '../widgets/sidebar_toggle_button.dart';
 import '../widgets/view_mode_segmented_control.dart';
 import '../widgets/error_display_view.dart';
 import '../widgets/priority_badge.dart';
@@ -37,10 +38,7 @@ class BlockedScreen extends StatelessWidget {
 
         return MacosScaffold(
           toolBar: ToolBar(
-            leading: MacosIconButton(
-              icon: const MacosIcon(CupertinoIcons.sidebar_left),
-              onPressed: () => MacosWindowScope.of(context).toggleSidebar(),
-            ),
+            leading: const SidebarToggleButton(),
             title: Text(
               appState.selectedProject != null
                   ? '${appState.selectedProject!.name} — Blocked'
