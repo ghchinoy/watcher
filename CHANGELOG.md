@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.12.0...agent_watcher-v0.12.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* resolve dark-mode colors in AI Insights, error, and migration views ([9f6c924](https://github.com/ghchinoy/watcher/commit/9f6c9247660136aa5da09c835e4ad911dfbd9707))
+
 ## [0.12.0](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.11.0...agent_watcher-v0.12.0) (2027-01-01)
 
 
