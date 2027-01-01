@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.11.0...agent_watcher-v0.12.0) (2027-01-01)
+
+
+### Features
+
+* add macOS Menu Bar parity, keyboard/VoiceOver semantics, and adaptive a11y ([dd64d27](https://github.com/ghchinoy/watcher/commit/dd64d2713b14cc34d6ec9ad4e1f491400afdb712))
+* consume bd events tail --follow change feed with fallback ([c680ac8](https://github.com/ghchinoy/watcher/commit/c680ac8c5339745ec594b96d0ede96deb5a0a4db))
+* default AI model to Gemini Helium (gemini-helium) and remove 3.1 models ([c05c146](https://github.com/ghchinoy/watcher/commit/c05c146adbfa9feaab8856f4e627a74dddd410ea))
+
+
+### Bug Fixes
+
+* label icon controls, virtualize lists, and enable strict Dart analysis (watcher-xeq) ([5737aaf](https://github.com/ghchinoy/watcher/commit/5737aaf4b2d871a66c2691d08ef790743cd23a9d))
+* resolve light-mode label contrast, build-path sync I/O, and root rebuilds ([2774f87](https://github.com/ghchinoy/watcher/commit/2774f876dd444806f4efbf8c88d9c6805cf723ee))
+
 ## [0.11.0](https://github.com/ghchinoy/watcher/compare/agent_watcher-v0.10.0...agent_watcher-v0.11.0) (2026-12-31)
 
 
